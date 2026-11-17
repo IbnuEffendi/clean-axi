@@ -2,7 +2,7 @@
 
 Transparent Developer, App & AI Agent Storage Hygiene Tool.
 
-`clean-axi` adalah tool baris perintah (CLI) yang dirancang khusus untuk alur kerja developer modern, *vibe coding*, dan pengguna AI agent. Tool ini memberikan transparansi penuh terhadap kapasitas disk, membedakan file yang aman dibersihkan (*rebuildable artifacts*) vs kode sumber penting, serta membersihkan sisa-sisa cache runtime agent.
+`clean-axi` adalah tool baris perintah (CLI) yang dirancang khusus untuk alur kerja developer modern, *vibe coding*, dan pengguna AI agent. Tool ini memberikan transparansi penuh terhadap kapasitas disk, membedakan file yang aman dibersihkan (*rebuildable artifacts*) vs kode sumber penting, membersihkan cache runtime agent, melacak proyek kadaluarsa (*stale projects*), serta merapikan file yang salah penempatan di Downloads, Videos, dan Pictures.
 
 ---
 
@@ -17,6 +17,9 @@ Transparent Developer, App & AI Agent Storage Hygiene Tool.
 3. **Dual Output (Human & AI Agent)**
    - Output tabel visual yang rapi untuk manusia (`--format table`).
    - Output TOON (*Token-Dense Text*) super hemat token untuk AI agent (`--format toon`).
+4. **Lifecycle Staging & Archive**
+   - Mendeteksi proyek *stale* berbasis tanggal commit Git terakhir (>45 hari).
+   - "Clean Archive": otomatis membersihkan folder `node_modules` dan `target` sebelum di-zip ke SSD Eksternal.
 
 ---
 
@@ -33,40 +36,67 @@ Gunakan standar **`kebab-case`** untuk seluruh folder proyek dan file:
 
 ---
 
-## Panduan Penggunaan (Quick Start)
+## Panduan Perintah Lengkap
 
-### 1. Pindai Penyimpanan (Scan)
-Melihat seluruh item yang bisa dibersihkan secara transparan:
-```bash
-python -m clean_axi scan
-```
-
-Untuk AI Agent (Format TOON padat token):
-```bash
-python -m clean_axi scan --format toon
-```
-
-### 2. Mode Simulasi (Dry Run)
-Melihat preview simulasi tanpa menghapus apa pun:
-```bash
-python -m clean_axi clean --dry-run
-```
-
-### 3. Eksekusi Pembersihan (Clean)
-- **Bersihkan Kategori Tertentu:**
+### 1. Pindai & Bersihkan Penyimpanan (Scan & Clean)
+- **Pindai semua target:**
   ```bash
-  python -m clean_axi clean --category apps
-  python -m clean_axi clean --category agents
-  python -m clean_axi clean --category projects
+  python -m clean_axi scan
   ```
-- **Bersihkan Satu Target Spesifik:**
+- **Format TOON untuk AI Agent:**
+  ```bash
+  python -m clean_axi scan --format toon
+  ```
+- **Simulasi pembersihan (Dry Run):**
+  ```bash
+  python -m clean_axi clean --dry-run
+  ```
+- **Bersihkan per kategori (`apps`, `agents`, `projects`):**
+  ```bash
+  python -m clean_axi clean --category agents
+  ```
+- **Bersihkan satu target spesifik:**
   ```bash
   python -m clean_axi clean --target proj_ferrocut_target
-  python -m clean_axi clean --target playwright_browsers
   ```
-- **Bersihkan Seluruh Target Aman:**
+
+---
+
+### 2. Lacak Proyek Stale & Arsip ke SSD (Stale & Archive)
+- **Cek umur dan keaktifan seluruh proyek (Git commit date):**
   ```bash
-  python -m clean_axi clean --all
+  python -m clean_axi stale
+  ```
+  Menampilkan tabel proyek yang berstatus `[ACTIVE]` (<14 hari), `[IDLE]` (14-45 hari), dan `[STALE]` (>45 hari).
+- **Arsip proyek kadaluarsa ke SSD eksternal:**
+  ```bash
+  python -m clean_axi archive --project SMARA --dest D:\ARCHIVES
+  ```
+  Otomatis membersihkan `node_modules` / `target` terlebih dahulu, lalu membuat file zip bersih di SSD eksternal.
+
+---
+
+### 3. Smart Staging & Kompresi Database (Stage & Compress)
+- **Pindai file berantakan di Downloads, Videos, Pictures, dan Projects:**
+  ```bash
+  python -m clean_axi stage
+  ```
+  Mendeteksi installer `.exe` lama, video OBS tanpa nama, dataset zip yang tercecer di Pictures, dan file `.sql` raksasa.
+- **Kompresi otomatis file SQL mentah ke .sql.gz (hemat ~90% space):**
+  ```bash
+  python -m clean_axi compress-sql --all --delete-original
+  ```
+
+---
+
+### 4. Manajemen Environment Variable Cache (Env)
+- **Periksa status Environment Variable penyimpan cache berat:**
+  ```bash
+  python -m clean_axi env check
+  ```
+- **Pindahkan cache HuggingFace (Model AI 10 GB) ke SSD eksternal secara permanen:**
+  ```bash
+  python -m clean_axi env set --var HF_HOME --val D:\ai_cache
   ```
 
 ---
@@ -77,7 +107,7 @@ python -m clean_axi clean --dry-run
 clean-axi/
 ├── clean-axi.bat         # Windows quick launcher
 ├── clean_axi/
-│   ├── cli.py            # Command Line Interface & formatter
+│   ├── cli.py            # Command Line Interface & multi-command router
 │   ├── core/
 │   │   ├── utils.py      # Format byte, kalkulasi disk C:
 │   │   ├── scanner.py    # Mesin pemindai multikategori
@@ -85,5 +115,8 @@ clean-axi/
 │   └── modules/
 │       ├── apps.py       # Cache Spotify, Discord, Windows Temp, ShaderCache
 │       ├── agents.py     # Playwright browsers, NPX, Pip, HuggingFace
-│       └── projects.py   # Rust target, Node node_modules, .venv, .gradle
+│       ├── projects.py   # Rust target, Node node_modules, .venv, .gradle
+│       ├── stale.py      # Pelacak Git freshness & Clean Archiver
+│       ├── stager.py     # Detektor file tercecer & kompresor SQL gzip
+│       └── env_manager.py# Pengelola Environment Variable Windows
 ```

@@ -210,6 +210,7 @@ def main():
     clean_parser.add_argument("--all", action="store_true", help="Clean all detected reclaimable items")
     clean_parser.add_argument("--category", choices=["apps", "agents", "projects"], help="Clean only a specific category")
     clean_parser.add_argument("--target", type=str, help="Clean a single specific item ID")
+    clean_parser.add_argument("--exclude", type=str, nargs="*", default=[], help="Exclude items matching keywords (e.g. --exclude unmas)")
     clean_parser.add_argument("--dry-run", action="store_true", help="Preview/simulate actions without deleting anything")
     clean_parser.add_argument("--verbose", action="store_true", help="Print individual deleted files")
     clean_parser.add_argument("--project-dir", type=str, default=None, help="Custom project workspace directory")
@@ -308,6 +309,17 @@ def main():
             print("Running in preview mode (--dry-run) for all items:")
             items_to_clean = all_items
             args.dry_run = True
+
+        if args.exclude:
+            exclude_patterns = [p.lower() for p in args.exclude]
+            filtered = []
+            for item in items_to_clean:
+                target_str = f"{item.get('id', '')} {item.get('name', '')} {item.get('path', '')}".lower()
+                if any(pat in target_str for pat in exclude_patterns):
+                    print(f" [EXCLUDED] Skipping {item['name']} (matches pattern in {args.exclude})")
+                else:
+                    filtered.append(item)
+            items_to_clean = filtered
 
         execute_cleaning(items_to_clean, dry_run=args.dry_run, verbose=args.verbose)
 

@@ -9,6 +9,7 @@ from clean_axi.core.utils import get_disk_usage, format_size
 from clean_axi.modules.stale import scan_stale_projects, archive_project
 from clean_axi.modules.stager import scan_unorganized_files, compress_sql_file
 from clean_axi.modules.env_manager import inspect_environment_variables, set_user_environment_variable
+from clean_axi.modules.triage import run_interactive_triage
 
 def print_table_format(scan_data):
     """Render human-friendly transparent terminal table."""
@@ -229,6 +230,10 @@ def main():
     # Command: stage
     subparsers.add_parser("stage", help="Scan unorganized files in Downloads, Videos, and Pictures")
 
+    # Command: triage
+    triage_parser = subparsers.add_parser("triage", help="Interactive quick categorizer for unorganized files")
+    triage_parser.add_argument("--external-drive", type=str, default="D:\\", help="External drive root letter")
+
     # Command: compress-sql
     sql_parser = subparsers.add_parser("compress-sql", help="Compress raw .sql files to .sql.gz (saves ~90% space)")
     sql_parser.add_argument("--all", action="store_true", help="Compress all detected large SQL files")
@@ -270,6 +275,9 @@ def main():
 
     elif args.command == "stage":
         handle_stage_command(args)
+
+    elif args.command == "triage":
+        run_interactive_triage(external_drive=args.external_drive)
 
     elif args.command == "compress-sql":
         handle_compress_sql_command(args)

@@ -1,0 +1,21 @@
+[build-system]
+requires = ["setuptools>=61.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "clean-axi"
+version = "0.3.0"
+description = "Transparent Developer, App & AI Agent Storage Hygiene CLI"
+readme = "README.md"
+requires-python = ">=3.8"
+authors = [
+    { name = "HorizonQ" }
+]
+classifiers = [
+    "Programming Language :: Python :: 3",
+    "Operating System :: Microsoft :: Windows",
+    "Environment :: Console"
+]
+
+[project.scripts]
+clean-axi = "clean_axi.cli:main"

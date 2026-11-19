@@ -2,6 +2,11 @@ import os
 import subprocess
 
 ENV_TARGETS = {
+    "GRADLE_USER_HOME": {
+        "name": "Gradle Build & Dependency Cache",
+        "default_location": os.path.join(os.environ.get("USERPROFILE", ""), ".gradle"),
+        "description": "Directory where Gradle stores wrapper and jar caches. Move to external SSD to save 3+ GB on C:."
+    },
     "HF_HOME": {
         "name": "HuggingFace Model Cache",
         "default_location": os.path.join(os.environ.get("USERPROFILE", ""), ".cache", "huggingface"),
@@ -11,6 +16,11 @@ ENV_TARGETS = {
         "name": "Rust Unified Target Directory",
         "default_location": "Per-project ./target folder",
         "description": "Unified location for Rust build artifacts instead of duplicating in every project."
+    },
+    "CARGO_HOME": {
+        "name": "Rust Package & Registry Cache",
+        "default_location": os.path.join(os.environ.get("USERPROFILE", ""), ".cargo"),
+        "description": "Location of downloaded crates and registry cache."
     },
     "PLAYWRIGHT_BROWSERS_PATH": {
         "name": "Playwright Browser Binaries",
@@ -42,10 +52,11 @@ def set_user_environment_variable(var_name, value):
     Sets a permanent Windows User Environment Variable using PowerShell.
     Does not require Administrator privileges.
     """
-    if var_name not in ENV_TARGETS:
-        return {"status": "error", "message": f"Unsupported variable: {var_name}"}
+    var_upper = var_name.upper()
+    if var_upper not in ENV_TARGETS:
+        return {"status": "error", "message": f"Unsupported variable: {var_name}. Supported: {list(ENV_TARGETS.keys())}"}
 
-    ps_command = f"[System.Environment]::SetEnvironmentVariable('{var_name}', '{value}', 'User')"
+    ps_command = f"[System.Environment]::SetEnvironmentVariable('{var_upper}', '{value}', 'User')"
     try:
         proc = subprocess.run(
             ["powershell", "-NoProfile", "-Command", ps_command],
@@ -56,9 +67,9 @@ def set_user_environment_variable(var_name, value):
         if proc.returncode == 0:
             return {
                 "status": "success",
-                "variable": var_name,
+                "variable": var_upper,
                 "value": value,
-                "message": f"Successfully set {var_name}={value} in Windows User Environment!"
+                "message": f"Successfully set {var_upper}={value} in Windows User Environment!"
             }
         else:
             return {"status": "error", "message": proc.stderr.strip()}

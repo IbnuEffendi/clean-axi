@@ -46,6 +46,10 @@ def get_dir_size(path):
 
     return total_bytes, file_count
 
+def get_directory_size(path):
+    """Convenience helper returning just total_bytes."""
+    return get_dir_size(path)[0]
+
 def get_disk_usage(path="C:\\"):
     """Get total, used, and free disk space for a given drive path."""
     try:

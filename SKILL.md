@@ -1,0 +1,155 @@
+---
+name: clean-axi
+description: >
+  Transparent PC optimization CLI tool for storage hygiene, WizTree-free disk mapping,
+  RAM and hidden background process auditing, startup app control, optional/bloatware Windows
+  services review, and unused app auditing.
+  Use when the user asks to clean their laptop/PC, free up RAM, fix a slow PC, check hidden
+  background apps or startup programs, disable bloatware or unused services, check disk space
+  without WizTree, clean caches/build artifacts safely via Recycle Bin, compress SDKs with NTFS LZX,
+  move folders with Directory Junctions, or relocate cache environment variables.
+  Returns token-efficient TOON or table output.
+---
+
+# clean-axi
+
+`clean-axi` is a Windows-focused PC optimization CLI tool covering storage hygiene, WizTree-free disk mapping, RAM and silent background process auditing, startup management, optional service review, and safe folder migration.
+It returns token-efficient TOON output designed for AI agents as well as formatted human tables.
+
+Run globally:
+
+```sh
+clean-axi <command> [flags]
+```
+
+---
+
+## Non-Negotiable Safety Guardrails
+
+Follow these guardrails before proposing or executing any storage or RAM action:
+
+1. **Always start read-only.**
+   Run `status`, `lock list`, `map`, `scan`, `audit-apps`, and `audit-ram` before suggesting any deletion, move, or startup change.
+2. **Always preview before changing state.**
+   Run `--dry-run` on `clean`, `compact`, `backup`, `archive`, `compress-sql`, or `startup` and get explicit user confirmation first.
+3. **Respect the persistent locklist (`[LOCKED]`).**
+   Never delete or overwrite locked files, and never remove a lock pattern unless the user explicitly asks.
+4. **Keep deletion reversible by default.**
+   `clean`, `backup --delete-source`, `archive`, and `compress-sql --delete-original` default to the Windows Recycle Bin.
+   Never pass `--permanent` unless the user explicitly requests permanent deletion.
+5. **Never auto-uninstall apps.**
+   `audit-apps` is strictly read-only.
+   Present bloatware and unused app candidates to the user and let them decide which ones to remove.
+6. **Never auto-kill processes or auto-disable system services.**
+   `audit-ram` is strictly read-only and never terminates running processes or alters Windows services.
+   Only toggle reversible current-user startup entries (`clean-axi startup disable "<name>" --dry-run`) after explicit user approval, and present Admin service changes as advisory commands for the user to confirm.
+
+---
+
+## 4-Phase Guided PC Cleaning & Optimization Playbook
+
+Use this workflow whether the user knows exactly what they want or asks generally ("clean my laptop", "optimize my RAM", "why is my PC slow?").
+
+### Phase 1: Full Read-Only Discovery (Storage + RAM + Apps)
+
+Gather complete disk and memory visibility without asking the user for WizTree exports:
+
+```sh
+clean-axi status
+clean-axi lock list
+clean-axi map --format toon
+clean-axi scan --format toon
+clean-axi audit-apps --format toon
+clean-axi audit-ram --format toon
+```
+
+- Run only the subset relevant if the user asked specifically about RAM only (`audit-ram`) or storage only (`status`, `lock list`, `map`, `scan`), or run all of them for a full PC checkup.
+- `clean-axi map` scans directories and large files (`>= 50 MB`) multi-threaded without Administrator rights, skips NTFS junctions automatically, and tags paths (`cache`, `dev_artifacts`, `dev_sdk`, `ai_models`, `vm_container`, `games`, `media_downloads`, `app_data`).
+- `clean-axi audit-apps` surfaces OEM/Store bloatware and apps unused for `> 90` days while protecting runtimes and drivers (`VC++`, `.NET`, `DirectX`, `Intel/AMD/NVIDIA`).
+- `clean-axi audit-ram` reports physical RAM usage, hidden background processes (`bg=true`), Windows Startup entries (Registry Run, Startup folders, non-Windows Logon Scheduled Tasks), and curated optional/bloatware services while protecting core Windows/security processes.
+
+### Phase 2: Interactive User Guidance (When User Is Unsure)
+
+If the user is unsure what is safe to touch, summarize your Phase 1 findings clearly and ask 2-4 focused questions before running any write action:
+
+1. **Optimization scope:**
+   Do they want **Storage Clean** (Tier 1 caches/logs to Recycle Bin), **RAM & Startup Optimization** (disabling unused silent startup apps and reviewing background RAM hogs), or **Both (Full PC Optimization)**?
+2. **Secondary storage availability:**
+   Look at `clean-axi status`.
+   If a second drive (`D:\`, `E:\`) exists, ask whether large datasets, videos, games, or AI models (`HF_HOME`, `OLLAMA_MODELS`) should be moved there instead of deleted.
+3. **Confirm ambiguous large items & background apps:**
+   List the top 3-5 largest storage items (Tier 2/3) and the top silent background RAM hogs / startup entries / optional services, then ask which ones they still actively use.
+4. **Check important folders to lock:**
+   Ask if any client, thesis, or sensitive project folders should be protected first via `clean-axi lock add "<pattern>"`.
+
+### Phase 3: Action Decision Matrix (Storage, RAM, Startup & Services)
+
+Use this decision matrix to guide the user clearly on every category:
+
+| Finding Type | Tier | Recommended Action | Command / Guidance |
+| :--- | :--- | :--- | :--- |
+| Temp, CrashDumps, Zoom/Discord logs, Spotify/Steam/Shader caches | **Tier 1 (Safe)** | Delete to Recycle Bin | `clean-axi clean --all --dry-run` then `clean-axi clean --all` |
+| Superseded Electron `app-*` folders (not running) | **Tier 1 (Safe)** | Delete to Recycle Bin | Included in `clean-axi clean --all` |
+| Orphaned agent scratch (`target`/`node_modules` in `.gemini/.../brain`) | **Tier 1 (Safe)** | Delete to Recycle Bin | Included in `clean-axi clean --all` |
+| `node_modules`, `target`, `.venv`, `build`, `dist` in projects | **Tier 2 (Confirm)** | Ask first, check `stale` | `clean-axi stale --days 45` then `clean-axi clean --target <id> --dry-run` |
+| `Playwright` browsers, `pip`/`npm` cache | **Tier 2 (Confirm)** | Ask first | `clean-axi clean --target <id> --dry-run` |
+| `HuggingFace` / `Ollama` AI weights (`5+ GB`) | **Tier 3 (Keep/Move)** | Move + set env var | `clean-axi backup <src> <dest> --link` + `clean-axi env set --var HF_HOME --val <dest>` |
+| Flutter / Android SDKs | **Tier 3 (Compress)** | Compress in-place (LZX) | `clean-axi compact --sdk flutter --dry-run` |
+| Completed projects (`stale`) | **Tier 3 (Archive)** | Clean artifacts + zip | `clean-axi archive --project <name> --dest <ssd> --dry-run` |
+| Raw `.sql` dumps (`> 100 MB`) | **Tier 3 (Compress)** | Gzip + verify CRC | `clean-axi compress-sql --all --dry-run` |
+| Old `.exe`/`.msi` installers, misplaced media | **Tier 3 (Triage)** | Organize or Recycle | `clean-axi stage` or `clean-axi triage` |
+| Store/OEM bloatware or unused apps (`> 90d`) | **Tier 4 (Review)** | User-confirmed uninstall | Present list from `clean-axi audit-apps`; let user run Settings or `winget uninstall` |
+| Unused HKCU startup bloat (`cli_toggle=true`) | **RAM Tier 1 (Safe)** | Reversible startup disable | `clean-axi startup disable "<name>" --dry-run` then remove `--dry-run` |
+| Silent background RAM hogs (`Ollama`, `WSL/Vmmem`, `OneDrive`, `Teams`) | **RAM Tier 2 (Review)** | Ask user to close / `wsl --shutdown` | Explain RAM impact and let user close or disable startup in Task Manager |
+| Optional/bloatware Windows services (`DiagTrack`, `CCleaner`, `PostgreSQL`) | **RAM Tier 3 (Advisory)** | User-approved Manual startup | Suggest `Set-Service -Name "<name>" -StartupType Manual` (Admin PowerShell) or `services.msc` |
+
+### Phase 4: Safe Staged Execution & Verification
+
+1. **Run dry-run previews first:**
+   Show exact paths, startup entry names, and byte counts to the user before executing.
+2. **Execute approved Tier 1 storage cleanup (Recycle Bin):**
+   ```sh
+   clean-axi clean --all --dry-run
+   clean-axi clean --all
+   ```
+3. **Execute approved HKCU startup cleanup (reversible):**
+   ```sh
+   clean-axi startup disable "<name>" --dry-run
+   clean-axi startup disable "<name>"
+   ```
+   To revert later: `clean-axi startup enable "<name>"`.
+4. **Execute approved Tier 2 / Tier 3 storage actions:**
+   - Only pass `--include-tier2` or `--target <id>` after the user approves those specific items.
+   - For SDK compression: `clean-axi compact --sdk android --dry-run` then remove `--dry-run`.
+   - For folder migration with junction: `clean-axi backup "<source>" "<dest>" --link --dry-run` then remove `--dry-run`.
+   - For cache env relocation: `clean-axi env set --var GRADLE_USER_HOME --val D:\.gradle`.
+5. **Verify results honestly:**
+   Run `clean-axi status` and `clean-axi audit-ram --format toon` after execution and report exact Before vs After free space and RAM/startup state.
+
+---
+
+## Quick Reference Commands
+
+| Goal | Command |
+| :--- | :--- |
+| Check all mounted drives | `clean-axi status` |
+| Audit RAM, silent background apps, startup & services | `clean-axi audit-ram --format toon` |
+| List Windows startup entries | `clean-axi startup list` |
+| Reversibly disable an HKCU startup app | `clean-axi startup disable "<name>" --dry-run` |
+| Re-enable an HKCU startup app | `clean-axi startup enable "<name>"` |
+| WizTree-free disk space map | `clean-axi map --format toon` |
+| System-wide disk space map | `clean-axi map --preset system --format toon` |
+| Audit installed, unused & bloatware apps | `clean-axi audit-apps --format toon` |
+| Token-dense storage hygiene scan | `clean-axi scan --format toon` |
+| Preview Tier 1 safe clean | `clean-axi clean --all --dry-run` |
+| Execute Tier 1 clean (Recycle Bin) | `clean-axi clean --all` |
+| View persistent safety vault | `clean-axi lock list` |
+| Protect a project/file pattern | `clean-axi lock add "<pattern>"` |
+| Compress SDK in-place (NTFS LZX) | `clean-axi compact --sdk flutter --dry-run` |
+| Backup folder to secondary drive + Junction | `clean-axi backup <src> <dest> --link --dry-run` |
+| Audit heavy global Python libs | `clean-axi audit-python` |
+| Check stale inactive projects | `clean-axi stale --days 45` |
+| Archive stale project cleanly | `clean-axi archive --project <name> --dest <dir> --dry-run` |
+| Check unorganized files & raw SQL | `clean-axi stage` |
+| Compress raw `.sql` to `.sql.gz` | `clean-axi compress-sql --all --dry-run` |
+| Inspect / set cache env vars | `clean-axi env check` |

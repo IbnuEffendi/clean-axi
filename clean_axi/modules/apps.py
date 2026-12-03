@@ -1,8 +1,9 @@
 import os
-from clean_axi.core.utils import get_dir_size, format_size
+from clean_axi.core.utils import format_size, get_dir_size
+
 
 def get_app_targets():
-    """Returns standard definitions of app and system cache targets."""
+    """Return standard definitions of app and system cache targets."""
     local_app_data = os.environ.get("LOCALAPPDATA", "")
     app_data = os.environ.get("APPDATA", "")
     user_profile = os.environ.get("USERPROFILE", "")
@@ -15,7 +16,9 @@ def get_app_targets():
             "category": "apps",
             "path": os.path.join(local_app_data, "Spotify", "Data"),
             "description": "Offline cache of streamed tracks in Spotify (Safe to wipe, doesn't delete liked songs)",
-            "safe": True
+            "safe": True,
+            "risk_tier": "tier1_safe",
+            "recommended_action": "delete_recycle",
         },
         {
             "id": "discord_cache",
@@ -23,7 +26,9 @@ def get_app_targets():
             "category": "apps",
             "path": os.path.join(app_data, "discord", "Cache"),
             "description": "Cached media and image thumbnails from Discord chats",
-            "safe": True
+            "safe": True,
+            "risk_tier": "tier1_safe",
+            "recommended_action": "delete_recycle",
         },
         {
             "id": "windows_temp",
@@ -31,7 +36,9 @@ def get_app_targets():
             "category": "apps",
             "path": temp_dir,
             "description": "Temporary installation and runtime files created by Windows apps",
-            "safe": True
+            "safe": True,
+            "risk_tier": "tier1_safe",
+            "recommended_action": "delete_recycle",
         },
         {
             "id": "intel_shader_cache",
@@ -39,7 +46,9 @@ def get_app_targets():
             "category": "apps",
             "path": os.path.join(user_profile, "AppData", "LocalLow", "Intel", "ShaderCache"),
             "description": "Compiled DirectX/OpenGL shaders for GPU",
-            "safe": True
+            "safe": True,
+            "risk_tier": "tier1_safe",
+            "recommended_action": "delete_recycle",
         },
         {
             "id": "capcut_cache",
@@ -47,7 +56,9 @@ def get_app_targets():
             "category": "apps",
             "path": os.path.join(local_app_data, "CapCut", "User Data", "Cache"),
             "description": "Cached preview frames and proxy files from CapCut video editor",
-            "safe": True
+            "safe": True,
+            "risk_tier": "tier1_safe",
+            "recommended_action": "delete_recycle",
         },
         {
             "id": "steam_html_cache",
@@ -55,9 +66,12 @@ def get_app_targets():
             "category": "apps",
             "path": os.path.join(local_app_data, "Steam", "htmlcache"),
             "description": "Web browser cache for Steam store and community pages",
-            "safe": True
-        }
+            "safe": True,
+            "risk_tier": "tier1_safe",
+            "recommended_action": "delete_recycle",
+        },
     ]
+
 
 def scan_apps():
     """Scan and compute real-time sizes for all app cache targets."""
@@ -65,7 +79,7 @@ def scan_apps():
     results = []
     for t in targets:
         path = t["path"]
-        if os.path.exists(path):
+        if path and os.path.exists(path):
             size_bytes, file_count = get_dir_size(path)
             if size_bytes > 0:
                 results.append({
@@ -75,8 +89,10 @@ def scan_apps():
                     "path": path,
                     "description": t["description"],
                     "safe": t["safe"],
+                    "risk_tier": t["risk_tier"],
+                    "recommended_action": t["recommended_action"],
                     "size_bytes": size_bytes,
                     "size": format_size(size_bytes),
-                    "file_count": file_count
+                    "file_count": file_count,
                 })
     return results

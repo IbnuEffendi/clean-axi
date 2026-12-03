@@ -1,9 +1,10 @@
 import os
-from clean_axi.core.utils import get_directory_size, format_size
+from clean_axi.core.utils import format_size, get_directory_size
+
 
 def scan_app_logs():
     """
-    Scans for accumulated application log directories and crash dumps
+    Scan for accumulated application log directories and crash dumps
     in AppData\\Local and AppData\\Roaming.
     """
     reclaimable_items = []
@@ -23,7 +24,7 @@ def scan_app_logs():
     for item_id, name, path in target_log_paths:
         if os.path.exists(path):
             size_bytes = get_directory_size(path)
-            if size_bytes > 5 * 1024 * 1024:  # > 5 MB
+            if size_bytes > 5 * 1024 * 1024:
                 reclaimable_items.append({
                     "id": item_id,
                     "name": name,
@@ -32,7 +33,10 @@ def scan_app_logs():
                     "size": format_size(size_bytes),
                     "type": "directory",
                     "category": "apps",
-                    "description": f"Accumulated diagnostic logs in {path}"
+                    "safe": True,
+                    "risk_tier": "tier1_safe",
+                    "recommended_action": "delete_recycle",
+                    "description": f"Accumulated diagnostic logs in {path}",
                 })
 
     return reclaimable_items

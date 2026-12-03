@@ -1,8 +1,9 @@
 import os
-from clean_axi.core.utils import get_dir_size, format_size
+from clean_axi.core.utils import format_size, get_dir_size
+
 
 def get_agent_targets():
-    """Returns standard definitions of AI agent, MCP, and CLI tool caches."""
+    """Return standard definitions of AI agent, MCP, and CLI tool caches."""
     local_app_data = os.environ.get("LOCALAPPDATA", "")
     user_profile = os.environ.get("USERPROFILE", "")
 
@@ -13,7 +14,9 @@ def get_agent_targets():
             "category": "agents",
             "path": os.path.join(local_app_data, "ms-playwright"),
             "description": "Chromium/Firefox binaries downloaded by AI browser agents and Playwright MCP",
-            "safe": True
+            "safe": False,
+            "risk_tier": "tier2_confirm",
+            "recommended_action": "confirm_delete",
         },
         {
             "id": "npm_cache",
@@ -21,7 +24,9 @@ def get_agent_targets():
             "category": "agents",
             "path": os.path.join(local_app_data, "npm-cache"),
             "description": "Cached packages from npx one-off executions and npm installs",
-            "safe": True
+            "safe": False,
+            "risk_tier": "tier2_confirm",
+            "recommended_action": "confirm_delete",
         },
         {
             "id": "pip_cache",
@@ -29,15 +34,19 @@ def get_agent_targets():
             "category": "agents",
             "path": os.path.join(local_app_data, "pip", "cache"),
             "description": "Cached python wheels and tarballs from pip install commands",
-            "safe": True
+            "safe": False,
+            "risk_tier": "tier2_confirm",
+            "recommended_action": "confirm_delete",
         },
         {
             "id": "huggingface_models",
             "name": "HuggingFace AI Model Weights",
             "category": "agents",
             "path": os.path.join(user_profile, ".cache", "huggingface"),
-            "description": "Downloaded transformer models and AI weights from huggingface_hub",
-            "safe": True
+            "description": "Downloaded transformer models and AI weights (consider moving via HF_HOME instead of deleting)",
+            "safe": False,
+            "risk_tier": "tier2_confirm",
+            "recommended_action": "relocate_env_or_move",
         },
         {
             "id": "zed_agent_runtimes",
@@ -45,49 +54,59 @@ def get_agent_targets():
             "category": "agents",
             "path": os.path.join(local_app_data, "Zed", "external_agents"),
             "description": "Installed node dependencies for Zed external AI agents",
-            "safe": True
-        }
+            "safe": False,
+            "risk_tier": "tier2_confirm",
+            "recommended_action": "confirm_delete",
+        },
     ]
+
 
 def scan_agent_brain():
     """
-    Specifically scan .gemini agent brain directories for orphaned build artifacts
+    Scan .gemini agent brain directories for orphaned build artifacts
     such as scratch/target folders left behind by coding agents.
     """
     user_profile = os.environ.get("USERPROFILE", "")
-    brain_dir = os.path.join(user_profile, ".gemini", "antigravity-cli", "brain")
+    brain_dirs = [
+        ("antigravity", os.path.join(user_profile, ".gemini", "antigravity", "brain")),
+        ("antigravity_cli", os.path.join(user_profile, ".gemini", "antigravity-cli", "brain")),
+    ]
     orphaned_items = []
 
-    if not os.path.exists(brain_dir):
-        return orphaned_items
-
-    try:
-        with os.scandir(brain_dir) as sessions:
-            for session in sessions:
-                if session.is_dir():
+    for label, brain_dir in brain_dirs:
+        if not os.path.exists(brain_dir):
+            continue
+        try:
+            with os.scandir(brain_dir) as sessions:
+                for session in sessions:
+                    if not session.is_dir():
+                        continue
                     scratch_dir = os.path.join(session.path, "scratch")
-                    if os.path.exists(scratch_dir):
-                        # Check for build artifacts in scratch
-                        for artifact_name in ["target", "node_modules", ".venv", "build"]:
-                            art_path = os.path.join(scratch_dir, artifact_name)
-                            if os.path.exists(art_path):
-                                size_bytes, file_count = get_dir_size(art_path)
-                                if size_bytes > 5 * 1024 * 1024: # > 5 MB
-                                    orphaned_items.append({
-                                        "id": f"brain_scratch_{session.name[:8]}_{artifact_name}",
-                                        "name": f"Agent Scratch ({session.name[:8]}.../{artifact_name})",
-                                        "category": "agents",
-                                        "path": art_path,
-                                        "description": f"Orphaned build folder inside agent session scratch",
-                                        "safe": True,
-                                        "size_bytes": size_bytes,
-                                        "size": format_size(size_bytes),
-                                        "file_count": file_count
-                                    })
-    except (PermissionError, OSError):
-        pass
+                    if not os.path.exists(scratch_dir):
+                        continue
+                    for artifact_name in ["target", "node_modules", ".venv", "build"]:
+                        art_path = os.path.join(scratch_dir, artifact_name)
+                        if os.path.exists(art_path):
+                            size_bytes, file_count = get_dir_size(art_path)
+                            if size_bytes > 5 * 1024 * 1024:
+                                orphaned_items.append({
+                                    "id": f"brain_{label}_{session.name[:8]}_{artifact_name}",
+                                    "name": f"Agent Scratch ({session.name[:8]}.../{artifact_name})",
+                                    "category": "agents",
+                                    "path": art_path,
+                                    "description": "Orphaned build folder inside agent session scratch",
+                                    "safe": True,
+                                    "risk_tier": "tier1_safe",
+                                    "recommended_action": "delete_recycle",
+                                    "size_bytes": size_bytes,
+                                    "size": format_size(size_bytes),
+                                    "file_count": file_count,
+                                })
+        except (PermissionError, OSError):
+            pass
 
     return orphaned_items
+
 
 def scan_agents():
     """Scan and compute real-time sizes for agent targets."""
@@ -95,7 +114,7 @@ def scan_agents():
     results = []
     for t in targets:
         path = t["path"]
-        if os.path.exists(path):
+        if path and os.path.exists(path):
             size_bytes, file_count = get_dir_size(path)
             if size_bytes > 0:
                 results.append({
@@ -105,11 +124,12 @@ def scan_agents():
                     "path": path,
                     "description": t["description"],
                     "safe": t["safe"],
+                    "risk_tier": t["risk_tier"],
+                    "recommended_action": t["recommended_action"],
                     "size_bytes": size_bytes,
                     "size": format_size(size_bytes),
-                    "file_count": file_count
+                    "file_count": file_count,
                 })
 
-    # Add orphaned agent brain scratch items
     results.extend(scan_agent_brain())
     return results

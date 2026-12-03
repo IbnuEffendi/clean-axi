@@ -14,6 +14,16 @@ ARTIFACT_DIRS = {
     ".gradle": "Gradle build cache directory",
 }
 
+ARTIFACT_IMPACTS = {
+    "target": "Project Rust binaries will be removed; requires cargo build before running",
+    "node_modules": "Project Node dependencies will be removed; requires npm install before running",
+    ".venv": "Project Python virtual environment will be removed; requires pip install or uv sync before running",
+    "venv": "Project Python virtual environment will be removed; requires pip install or uv sync before running",
+    "build": "Compiled build output will be removed; requires re-building project",
+    "dist": "Distribution bundle will be removed; requires re-building if not already deployed",
+    ".gradle": "Local Gradle cache will be removed; next Gradle build will re-download/recompile",
+}
+
 
 def scan_project_artifacts(base_dir=None, min_size_mb=10):
     """
@@ -74,6 +84,7 @@ def scan_project_artifacts(base_dir=None, min_size_mb=10):
                                         "artifact": d,
                                         "path": artifact_path,
                                         "description": ARTIFACT_DIRS[d],
+                                        "impact": ARTIFACT_IMPACTS.get(d, ""),
                                         "safe": False,
                                         "risk_tier": "tier2_confirm",
                                         "recommended_action": "confirm_delete",

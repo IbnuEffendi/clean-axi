@@ -70,15 +70,26 @@ clean-axi audit-ram --format toon
 
 ### Phase 2: Interactive User Guidance (When User Is Unsure)
 
-If the user is unsure what is safe to touch, summarize your Phase 1 findings clearly and ask 2-4 focused questions before running any write action:
+Follow these mandatory presentation rules so the user never accidentally approves deleting active tools or environments:
+
+- **Separate Bloatware vs Unused Apps strictly.**
+  Never merge preinstalled bloatware candidates and unused productivity/developer apps (`> 90` days) into a single combined list.
+- **Show inactivity duration and confidence for every Unused App.**
+  For each unused app, state its size, exact `days_unused`, `last_used` date, and `confidence` (`high`, `medium`, or `low` - noting that `low` means CLI/service apps like databases may still be used without GUI tracking).
+- **Explain deletion impact for every Tier 2 Dev/AI Cache item.**
+  Always include the `impact` of deleting each Tier 2 item (for example: re-downloading AI weights, running `pip install` / `uv sync` / `npm install` again, or re-downloading Playwright browsers) and suggest moving via `HF_HOME` / `backup --link` when appropriate.
+- **Never accept a blanket "yes" for Tier 2 or Unused Apps.**
+  A general confirmation may execute Tier 1 safe items only; Tier 2 caches and Unused Apps require the user to name or confirm specific items.
+
+Summarize your Phase 1 findings using those four separate buckets and ask 2-4 focused questions before running any write action:
 
 1. **Optimization scope:**
    Do they want **Storage Clean** (Tier 1 caches/logs to Recycle Bin), **RAM & Startup Optimization** (disabling unused silent startup apps and reviewing background RAM hogs), or **Both (Full PC Optimization)**?
 2. **Secondary storage availability:**
    Look at `clean-axi status`.
    If a second drive (`D:\`, `E:\`) exists, ask whether large datasets, videos, games, or AI models (`HF_HOME`, `OLLAMA_MODELS`) should be moved there instead of deleted.
-3. **Confirm ambiguous large items & background apps:**
-   List the top 3-5 largest storage items (Tier 2/3) and the top silent background RAM hogs / startup entries / optional services, then ask which ones they still actively use.
+3. **Confirm specific Tier 2 items & Unused Apps:**
+   Present Tier 2 items with their deletion `impact` and Unused Apps with `days_unused` + `confidence`, then ask which specific items are no longer needed.
 4. **Check important folders to lock:**
    Ask if any client, thesis, or sensitive project folders should be protected first via `clean-axi lock add "<pattern>"`.
 

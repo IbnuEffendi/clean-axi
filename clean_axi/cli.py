@@ -92,9 +92,10 @@ def print_toon_format(scan_data):
             locked_str = " locked=true" if item.get("locked") else ""
             tier = item.get("risk_tier", "tier2_confirm")
             action = item.get("recommended_action", "confirm_delete")
+            impact_str = f" impact=\"{item['impact']}\"" if item.get("impact") else ""
             print(
                 f"  item: id={item['id']} size={item['size']} tier={tier} "
-                f"action={action} path=\"{item['path']}\" desc=\"{item['description']}\"{locked_str}"
+                f"action={action} path=\"{item['path']}\" desc=\"{item['description']}\"{impact_str}{locked_str}"
             )
 
 

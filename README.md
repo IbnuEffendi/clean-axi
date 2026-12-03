@@ -112,6 +112,8 @@ You do not need to memorize CLI flags once `SKILL.md` is installed.
 Ask your AI agent in plain English or Indonesian:
 
 - *"Clean and optimize my PC, check both storage and RAM."*
+- *"Run a full audit of storage, RAM, startup, and unused apps so I can pick once."*
+- *"Audit lengkap storage, RAM, startup, dan aplikasi lama sekalian biar sekali jalan."*
 - *"My C drive is almost full, map the biggest folders automatically."*
 - *"Check why my laptop is slow, inspect silent background apps, startup programs, and bloatware."*
 - *"Cek aplikasi yang sudah lama tidak dipakai dan bloatware yang aman dihapus."*

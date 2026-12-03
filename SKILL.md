@@ -70,18 +70,24 @@ clean-axi audit-ram --format toon
 - `clean-axi audit-apps` surfaces OEM/Store bloatware and apps unused for `> 90` days while protecting runtimes and drivers (`VC++`, `.NET`, `DirectX`, `Intel/AMD/NVIDIA`).
 - `clean-axi audit-ram` reports physical RAM usage, hidden background processes (`bg=true`), Windows Startup entries (Registry Run, Startup folders, non-Windows Logon Scheduled Tasks), and curated optional/bloatware services while protecting core Windows/security processes.
 
-### Phase 2: Progressive Disclosure & Transparent Guidance (1 Decision per Turn)
+### Phase 2: Adaptive Response Modes (Guided vs One-Shot)
 
-Avoid dumping 20-40 technical items and 4 simultaneous questions in one reply.
-Follow this progressive, transparent presentation structure:
+Choose the response style automatically based on how the user prompted you:
 
-- **Initial Reply (Step 1 Only - Clean + Transparent):**
+- **Mode A - Guided Step-by-Step (Default for general prompts like "clean my laptop", "my PC is slow", "C drive is full"):**
+  Avoid dumping 20-40 items and multiple simultaneous questions in one reply.
   1. **System Status (2-3 lines):** Drive C: free/total, RAM used/free, and active `[LOCKED]` patterns.
   2. **Step 1 Safe Action (Transparent & Human-Readable):** State the exact Tier 1 size and list every included item in 1-2 plain-language lines (never opaque IDs like `electron_githubdesktop_app-3_6_6` or a vague "3 GB cache" without saying what is inside), plus a 1-line guarantee (sent to Recycle Bin, does not touch accounts/projects) and any obvious safe startup toggle (such as unused `OneDrive`).
   3. **Sneak Peek (2-3 lines, info only - no decision needed yet):** Briefly mention larger optimization areas available for Step 2 (such as Steam/Games, Tier 2 dev/AI caches, Top unused apps, or old personal files / Cold Archive).
   4. **Single Confirmation Question:** Ask only whether to execute Step 1 first.
-- **Follow-up Turns (Step 2+ - One Area at a Time):**
-  Only after Step 1 finishes (or if the user explicitly asks to inspect deeper), expand one chosen area at a time using these rules:
+  5. **Follow-up Turns (Step 2+):** Only after Step 1 finishes (or if the user asks to inspect deeper), expand one chosen area at a time using the presentation rules below.
+
+- **Mode B - Full Report / One-Shot (Token-Saver for power-user prompts like "full audit", "full report", "audit lengkap", "tampilkan semua sekalian"):**
+  Present all buckets cleanly in one structured reply so the user can respond once (for example: "run A and C"):
+  - Keep every bucket concise using human-readable names (zero raw internal IDs, capped at Top 5-8 items per bucket).
+  - Label each actionable group clearly (`A`, `B`, `C`, `D`) and apply all mandatory presentation rules below.
+
+**Mandatory Presentation Rules (Both Modes):**
   - **Separate Bloatware vs Unused Apps strictly.**
     Never merge preinstalled bloatware candidates and unused productivity/developer apps (`> 90` days) into a single combined list, and show at most the Top 5-8 largest unused apps by default.
   - **Show inactivity duration and confidence for every Unused App.**

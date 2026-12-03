@@ -787,7 +787,7 @@ def main(argv=None):
                 f"[OLD_FILES] ThresholdDays={old_data['older_than_days']} MinMB={old_data['min_size_mb']} "
                 f"Total={old_data['total_size']} Compressible={old_data['compressible_size']} "
                 f"EstCompressed={old_data['compressible_est_compressed']} EstSavings={old_data['compressible_est_savings']} "
-                f"AlreadyCompressed={old_data['already_compressed_size']}"
+                f"AlreadyCompressed={old_data['already_compressed_size']} OldFolders={old_data.get('old_folders_count', 0)}"
             )
             print(f"[COMPRESSIBLE] Count={len(old_data['compressible_files'])}")
             for f in old_data["compressible_files"]:
@@ -802,6 +802,15 @@ def main(argv=None):
                 print(
                     f"  file: size={f['size']} days_old={f['days_old']} note=\"{f['note']}\" "
                     f"path=\"{f['path']}\"{lock_str}"
+                )
+            print(f"[OLD_FOLDERS] Count={len(old_data.get('old_folders', []))}")
+            for fld in old_data.get("old_folders", []):
+                lock_str = " locked=true" if fld["locked"] else ""
+                print(
+                    f"  folder: size={fld['size']} files={fld['file_count']} days_old={fld['days_old']} "
+                    f"est_compressed={fld['est_compressed']} est_savings={fld['est_savings']} "
+                    f"savings_pct={fld['est_savings_pct']}% media_pct={fld['media_pct']}% "
+                    f"rec=\"{fld['recommendation']}\" path=\"{fld['path']}\"{lock_str}"
                 )
         else:
             print("\n" + "=" * 92)
@@ -831,7 +840,18 @@ def main(argv=None):
             for f in old_data["already_compressed_files"]:
                 lock_badge = " [LOCKED]" if f["locked"] else ""
                 print(f"  {f['size']:<10} | {f['days_old']}d old | {f['path']}{lock_badge}")
-            print("\nTip: Run 'clean-axi cold-archive <paths...> --remove-originals --dry-run' to preview.")
+            print(f"\n[ 3. OLD FOLDERS (Many small/medium files inactive > {old_data['older_than_days']}d) ]")
+            print("-" * 92)
+            if not old_data.get("old_folders"):
+                print("  (No inactive old folders found above threshold)")
+            for fld in old_data.get("old_folders", []):
+                lock_badge = " [LOCKED]" if fld["locked"] else ""
+                print(
+                    f"  {fld['size']:<10} ({fld['file_count']} files) -> ~{fld['est_compressed']:<10} "
+                    f"(Save {fld['est_savings']} / {fld['est_savings_pct']}%) | {fld['days_old']}d old | {fld['path']}{lock_badge}"
+                )
+                print(f"    Rec: {fld['recommendation']}")
+            print("\nTip: Sort & delete unneeded files first, then run 'clean-axi cold-archive <paths...> --remove-originals --dry-run'.")
             print("=" * 92 + "\n")
 
     elif args.command == "cold-archive":

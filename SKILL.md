@@ -88,8 +88,10 @@ Follow this progressive, transparent presentation structure:
     For each unused app, state its size, exact `days_unused`, `last_used` date, and `confidence` (`high`, `medium`, or `low` - noting that `low` means CLI/service apps like databases may still be used without GUI tracking).
   - **Explain deletion impact for every Tier 2 Dev/AI Cache item.**
     Always include the `impact` of deleting each Tier 2 item (for example: re-downloading AI weights, running `pip install` / `uv sync` / `npm install` again, or re-downloading Playwright browsers) and suggest moving via `HF_HOME` / `backup --link` when appropriate.
-  - **Always state estimated compression savings upfront.**
-    Whenever proposing `compact`, `compress-sql`, or `cold-archive`, show the user the estimated compressed size and estimated MB/GB saved before asking confirmation, and be honest when files (such as `.mp4` or `.zip`) are already compressed.
+  - **Always state estimated compression savings upfront and recommend sorting photos/docs.**
+    Whenever proposing `compact`, `compress-sql`, or `cold-archive`, show the user the estimated compressed size and estimated MB/GB saved before asking confirmation.
+    For old photos, videos, and mixed documents (`Documents`, `Pictures`, `Videos`, `Downloads`), always recommend **sorting and deleting unneeded files first or moving them to Cloud/external drive**, especially when `old-files` reports low lossless compression savings (`< 35%`).
+    When the user wants to keep uncertain old folders neatly without an external SSD, offer `cold-archive` to bundle them into 1 structured `.tar.xz` archive (`Documents/`, `Pictures/`, etc. plus `manifest.txt`).
   - **Never accept a blanket "yes" for Tier 2, Unused Apps, or Old Files.**
     A general confirmation may execute Tier 1 safe items only; Tier 2 caches, Unused Apps, and `cold-archive` targets require the user to confirm specific items.
   - **Proactively recommend system optimizations when relevant:**
@@ -112,7 +114,7 @@ Use this decision matrix to guide the user clearly on every category:
 | Flutter / Android SDKs | **Tier 3 (Compress)** | Compress in-place (LZX) | `clean-axi compact --sdk flutter --dry-run` (shows est. ~45% savings) |
 | Completed projects (`stale`) | **Tier 3 (Archive)** | Clean artifacts + zip | `clean-axi archive --project <name> --dest <ssd> --dry-run` |
 | Raw `.sql` dumps (`> 100 MB`) | **Tier 3 (Compress)** | Gzip + verify CRC | `clean-axi compress-sql --all --dry-run` (shows est. ~88% savings) |
-| Old personal files when user has NO external SSD (`old-files`) | **Tier 3 (Cold Archive)** | Pick obvious junk first, compress uncertain files into 1 `.tar.xz` | `clean-axi old-files --format toon` then `clean-axi cold-archive <paths...> --remove-originals --dry-run` |
+| Old personal files/folders when user has NO external SSD (`old-files`) | **Tier 3 (Cold Archive)** | Sort & delete/move photos & media first; bundle uncertain docs/folders into 1 structured `.tar.xz` | `clean-axi old-files --format toon` then `clean-axi cold-archive <paths...> --remove-originals --dry-run` |
 | Old `.exe`/`.msi` installers, misplaced media | **Tier 3 (Triage)** | Organize or Recycle | `clean-axi stage` or `clean-axi triage` |
 | Store/OEM bloatware or unused apps (`> 90d`) | **Tier 4 (Review)** | User-confirmed uninstall | Present Bloatware and Unused Apps separately from `clean-axi audit-apps`; let user run Settings or `winget uninstall` |
 | Unused HKCU startup bloat (`cli_toggle=true`) | **RAM Tier 1 (Safe)** | Reversible startup disable | `clean-axi startup disable "<name>" --dry-run` then remove `--dry-run` |

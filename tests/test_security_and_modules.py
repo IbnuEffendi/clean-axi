@@ -489,4 +489,32 @@ def test_cold_archive_scan_and_lzma_creation(tmp_path, monkeypatch):
     with tarfile.open(res["archive_path"], "r:xz") as tf:
         names = tf.getnames()
         assert "manifest.txt" in names
-        assert any("legacy.sql" in n for n in names)
+        assert any(n.endswith("/legacy.sql") for n in names)
+
+
+def test_cold_archive_old_folders_weighted_estimates(tmp_path):
+    root = tmp_path / "Personal"
+    doc_folder = root / "Tugas_Lama"
+    pic_folder = root / "Foto_Trip"
+    doc_folder.mkdir(parents=True)
+    pic_folder.mkdir(parents=True)
+
+    old_ts = (datetime.now(timezone.utc) - timedelta(days=120)).timestamp()
+    for i in range(3):
+        f = doc_folder / f"notes_{i}.txt"
+        f.write_text("hello clean-axi " * 30000)
+        os.utime(f, (old_ts, old_ts))
+
+        p = pic_folder / f"img_{i}.jpg"
+        p.write_bytes(b"\xff\xd8" * (250 * 1024))
+        os.utime(p, (old_ts, old_ts))
+
+    res = cold_archive.scan_old_files(roots=[str(root)], older_than_days=90, min_size_mb=1)
+    assert res["old_folders_count"] == 2
+    by_name = {f["name"]: f for f in res["old_folders"]}
+
+    assert by_name["Tugas_Lama"]["est_savings_pct"] >= 70.0
+    assert "Good Cold Archive candidate" in by_name["Tugas_Lama"]["recommendation"]
+
+    assert by_name["Foto_Trip"]["est_savings_pct"] <= 5.0
+    assert "sort and delete" in by_name["Foto_Trip"]["recommendation"]

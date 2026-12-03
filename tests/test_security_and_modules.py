@@ -3,13 +3,14 @@ from datetime import datetime, timedelta, timezone
 import gzip
 import os
 import struct
+import tarfile
 from types import SimpleNamespace
 
 import pytest
 
 from clean_axi import cli
 from clean_axi.core import cleaner, config, safety
-from clean_axi.modules import app_audit, backup, disk_map, env_manager, ram_audit, stager
+from clean_axi.modules import app_audit, backup, cold_archive, disk_map, env_manager, ram_audit, stager
 
 
 @pytest.fixture(autouse=True)
@@ -399,3 +400,77 @@ def test_cli_accepts_audit_ram_and_startup():
     assert args_st.action == "disable"
     assert args_st.name == "OneDrive"
     assert args_st.dry_run is True
+
+    args_old = parser.parse_args(["old-files", "--days", "120", "--min-mb", "30", "--format", "toon"])
+    assert args_old.command == "old-files"
+    assert args_old.days == 120
+    assert args_old.min_mb == 30
+
+    args_cold = parser.parse_args(["cold-archive", "a.sql", "b.txt", "--remove-originals", "--dry-run"])
+    assert args_cold.command == "cold-archive"
+    assert args_cold.paths == ["a.sql", "b.txt"]
+    assert args_cold.remove_originals is True
+    assert args_cold.dry_run is True
+
+
+def test_cold_archive_scan_and_lzma_creation(tmp_path, monkeypatch):
+    assert cold_archive.classify_compressibility("dump.sql")[0] == "high"
+    assert cold_archive.classify_compressibility("report.pdf")[0] == "medium"
+    assert cold_archive.classify_compressibility("video.mp4")[0] == "low"
+
+    docs = tmp_path / "Docs"
+    docs.mkdir()
+    old_sql = docs / "legacy.sql"
+    old_sql.write_text("INSERT INTO logs VALUES ('abc');\n" * 60000)
+    old_mp4 = docs / "clip_recording.mp4"
+    old_mp4.write_bytes(b"\x00" * (2 * 1024 * 1024))
+
+    old_ts = (datetime.now(timezone.utc) - timedelta(days=120)).timestamp()
+    os.utime(old_sql, (old_ts, old_ts))
+    os.utime(old_mp4, (old_ts, old_ts))
+
+    scan_res = cold_archive.scan_old_files(roots=[str(docs)], older_than_days=90, min_size_mb=1)
+    assert scan_res["compressible_count"] == 1
+    assert scan_res["already_compressed_count"] == 1
+    assert scan_res["compressible_est_savings_bytes"] > 0
+
+    dest = tmp_path / "ColdBackups"
+    dry = cold_archive.create_cold_archive(
+        [str(old_sql), str(old_mp4)],
+        dest_dir=str(dest),
+        remove_originals=True,
+        dry_run=True,
+    )
+    assert dry["status"] == "dry_run"
+    assert dry["est_savings_bytes"] > 0
+    assert str(old_mp4) in dry["locked_skipped"]
+
+    recycled = []
+
+    def fake_recycle(p):
+        recycled.append(p)
+        os.remove(p)
+        return True, ""
+
+    monkeypatch.setattr(cold_archive, "move_to_recycle_bin", fake_recycle)
+
+    res = cold_archive.create_cold_archive(
+        [str(old_sql), str(old_mp4)],
+        dest_dir=str(dest),
+        archive_name="test-cold",
+        remove_originals=True,
+        dry_run=False,
+    )
+    assert res["status"] == "success"
+    assert os.path.exists(res["archive_path"])
+    assert res["removed_count"] == 1
+    assert str(old_sql) in recycled
+    assert not old_sql.exists()
+    # Locked file must remain untouched
+    assert old_mp4.exists()
+    assert str(old_mp4) in res["locked_kept"]
+
+    with tarfile.open(res["archive_path"], "r:xz") as tf:
+        names = tf.getnames()
+        assert "manifest.txt" in names
+        assert any("legacy.sql" in n for n in names)

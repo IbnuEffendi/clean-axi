@@ -1,4 +1,5 @@
 import os
+import shutil
 import sys
 from clean_axi.core.utils import get_directory_size, format_size
 
@@ -50,5 +51,6 @@ def audit_python_site_packages(min_size_mb=40):
         "packages": packages,
         "total_heavy_bytes": total_heavy_bytes,
         "total_heavy_size": format_size(total_heavy_bytes),
-        "site_packages_locations": site_packages_dirs
+        "site_packages_locations": site_packages_dirs,
+        "uv_installed": shutil.which("uv") is not None,
     }

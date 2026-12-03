@@ -17,6 +17,7 @@ from clean_axi.core.scanner import run_full_scan
 from clean_axi.core.utils import get_available_drives
 from clean_axi.modules.app_audit import audit_installed_apps
 from clean_axi.modules.backup import backup_folder
+from clean_axi.modules.cold_archive import create_cold_archive, scan_old_files
 from clean_axi.modules.compressor import compress_path_lzx, find_sdk_path
 from clean_axi.modules.disk_map import map_disk_usage
 from clean_axi.modules.env_manager import inspect_environment_variables, set_user_environment_variable
@@ -405,8 +406,11 @@ def handle_python_audit_command(args):
     for p in res["packages"]:
         print(f" {p['name']:<30} | {p['size']:<10} | {p['path']}")
     print("-" * 70)
-    print(" Tip: Use 'uv init' and 'uv add <package>' in project folders for")
-    print(" zero-duplication virtual environments via hardlinks!")
+    if res.get("uv_installed"):
+        print(" Status: 'uv' is installed. Use 'uv init' and 'uv add <pkg>' for hardlinked virtualenvs.")
+    else:
+        print(" Recommendation: Install 'uv' (winget install astral-sh.uv) to avoid duplicating")
+        print(" heavy Python packages across projects via zero-copy hardlinks!")
     print("=" * 70 + "\n")
 
 
@@ -690,6 +694,22 @@ def build_parser():
     # Command: status
     subparsers.add_parser("status", help="Quick disk usage summary across all mounted drives")
 
+    # Command: old-files
+    old_parser = subparsers.add_parser("old-files", help="Scan old personal files with LZMA compression savings estimates")
+    old_parser.add_argument("--days", type=int, default=90, help="Minimum file age in days (mtime)")
+    old_parser.add_argument("--min-mb", type=int, default=20, help="Minimum file size in MB")
+    old_parser.add_argument("--top", type=int, default=20, help="Maximum items per section")
+    old_parser.add_argument("--format", choices=["table", "toon", "json"], default="table", help="Output format")
+
+    # Command: cold-archive
+    cold_parser = subparsers.add_parser("cold-archive", help="Bundle selected old files/folders into a single verified .tar.xz archive")
+    cold_parser.add_argument("paths", nargs="+", help="File or folder paths to archive")
+    cold_parser.add_argument("--dest", type=str, default=None, help="Output folder (default: Documents\\_COLD_BACKUPS)")
+    cold_parser.add_argument("--name", type=str, default=None, help="Archive filename (default: YYYYMMDD-cold-backup.tar.xz)")
+    cold_parser.add_argument("--remove-originals", action="store_true", help="Move unlocked originals to Recycle Bin after verification")
+    cold_parser.add_argument("--permanent", action="store_true", help="Permanently delete originals instead of Recycle Bin")
+    cold_parser.add_argument("--dry-run", action="store_true", help="Estimate compressed size and preview without creating archive")
+
     return parser
 
 
@@ -753,6 +773,93 @@ def main(argv=None):
         drives = get_available_drives()
         for drv in drives:
             print(f"{drv['drive']} Free: {drv['free']} / {drv['total']} ({drv['used_percent']}% used)")
+
+    elif args.command == "old-files":
+        old_data = scan_old_files(
+            older_than_days=args.days,
+            min_size_mb=args.min_mb,
+            max_items=args.top,
+        )
+        if args.format == "json":
+            print(json.dumps(old_data, indent=2))
+        elif args.format == "toon":
+            print(
+                f"[OLD_FILES] ThresholdDays={old_data['older_than_days']} MinMB={old_data['min_size_mb']} "
+                f"Total={old_data['total_size']} Compressible={old_data['compressible_size']} "
+                f"EstCompressed={old_data['compressible_est_compressed']} EstSavings={old_data['compressible_est_savings']} "
+                f"AlreadyCompressed={old_data['already_compressed_size']}"
+            )
+            print(f"[COMPRESSIBLE] Count={len(old_data['compressible_files'])}")
+            for f in old_data["compressible_files"]:
+                lock_str = " locked=true" if f["locked"] else ""
+                print(
+                    f"  file: size={f['size']} est_compressed={f['est_compressed']} est_savings={f['est_savings']} "
+                    f"days_old={f['days_old']} level={f['compressibility']} path=\"{f['path']}\"{lock_str}"
+                )
+            print(f"[ALREADY_COMPRESSED] Count={len(old_data['already_compressed_files'])}")
+            for f in old_data["already_compressed_files"]:
+                lock_str = " locked=true" if f["locked"] else ""
+                print(
+                    f"  file: size={f['size']} days_old={f['days_old']} note=\"{f['note']}\" "
+                    f"path=\"{f['path']}\"{lock_str}"
+                )
+        else:
+            print("\n" + "=" * 92)
+            print(
+                f" OLD FILES SCAN (>{old_data['older_than_days']}d, >={old_data['min_size_mb']} MB) | "
+                f"Total: {old_data['total_size']}"
+            )
+            print(
+                f" Compressible: {old_data['compressible_size']} -> Est. Compressed: "
+                f"{old_data['compressible_est_compressed']} (Est. Save: {old_data['compressible_est_savings']})"
+            )
+            print("=" * 92)
+            print("\n[ 1. COMPRESSIBLE OLD FILES (Good candidates for cold-archive) ]")
+            print("-" * 92)
+            if not old_data["compressible_files"]:
+                print("  (No compressible old files found)")
+            for f in old_data["compressible_files"]:
+                lock_badge = " [LOCKED]" if f["locked"] else ""
+                print(
+                    f"  {f['size']:<10} -> ~{f['est_compressed']:<10} (Save {f['est_savings']}) | "
+                    f"{f['days_old']}d old | {f['path']}{lock_badge}"
+                )
+            print("\n[ 2. ALREADY-COMPRESSED MEDIA / ARCHIVES (Low compression savings) ]")
+            print("-" * 92)
+            if not old_data["already_compressed_files"]:
+                print("  (No old media/archive files found)")
+            for f in old_data["already_compressed_files"]:
+                lock_badge = " [LOCKED]" if f["locked"] else ""
+                print(f"  {f['size']:<10} | {f['days_old']}d old | {f['path']}{lock_badge}")
+            print("\nTip: Run 'clean-axi cold-archive <paths...> --remove-originals --dry-run' to preview.")
+            print("=" * 92 + "\n")
+
+    elif args.command == "cold-archive":
+        res = create_cold_archive(
+            paths=args.paths,
+            dest_dir=args.dest,
+            archive_name=args.name,
+            remove_originals=args.remove_originals,
+            dry_run=args.dry_run,
+            permanent=args.permanent,
+        )
+        print("\n" + "=" * 70)
+        if res["status"] == "dry_run":
+            print(res["message"])
+            if res.get("locked_skipped"):
+                print(f"  Note: {len(res['locked_skipped'])} locked item(s) will be copied but NOT removed.")
+        elif res["status"] == "success":
+            print(f" [COLD ARCHIVE SUCCESS] {res['archive_path']}")
+            print(f"   Original Size:   {res['original_size']}")
+            print(f"   Compressed Size: {res['archive_size']} (Saved {res['saved_size']} / {res['savings_percent']}%)")
+            print(f"   Originals Moved: {res['removed_count']} item(s)")
+            if res.get("locked_kept"):
+                print(f"   Locked Kept:     {len(res['locked_kept'])} item(s) untouched")
+        else:
+            print(f" [COLD ARCHIVE ERROR] {res.get('message')}")
+        print("=" * 70 + "\n")
+        if res["status"] == "error":
+            sys.exit(1)
 
     elif args.command == "lock":
         handle_lock_command(args)

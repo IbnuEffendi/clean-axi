@@ -166,6 +166,8 @@ clean-axi lock list
 clean-axi lock add "client_secret*"
 clean-axi stale --days 45
 clean-axi archive --project my-old-app --dest D:\ARCHIVES --dry-run
+clean-axi old-files --days 90 --min-mb 20
+clean-axi cold-archive "C:\path\to\old_folder" --remove-originals --dry-run
 clean-axi stage
 clean-axi triage
 clean-axi compress-sql --all --dry-run
@@ -179,9 +181,10 @@ clean-axi audit-python
 
 - `clean_axi/core/safety.py` implements Win32 `SHFileOperationW` Recycle Bin deletion, junction detection, protected system path guards, and PowerShell `New-Item -ItemType Junction` via environment variables without shell interpolation.
 - `clean_axi/modules/disk_map.py` uses `ThreadPoolExecutor` over `os.scandir` while skipping junctions and classifying paths into `cache`, `dev_artifacts`, `dev_sdk`, `ai_models`, `vm_container`, `games`, `media_downloads`, and `app_data`.
+- `clean_axi/modules/cold_archive.py` scans old files by `mtime` and compressibility, estimates LZMA savings upfront, writes single-file `.tar.xz` cold archives with `manifest.txt`, and verifies full stream decompression before recycling unlocked originals.
 - `clean_axi/modules/app_audit.py` reads Win32 `Uninstall` keys via `winreg`, `Get-AppxPackage` via JSON, and ROT13 plus 72-byte binary timestamps from `UserAssist` while shielding runtimes and drivers.
 - `clean_axi/modules/ram_audit.py` reads physical memory via `GlobalMemoryStatusEx`, groups background processes by `MainWindowHandle`, inspects `Run` plus `StartupApproved\Run` plus Startup folders plus logon tasks, and filters running services through a curated optional-service allowlist.
 - `clean_axi/modules/env_manager.py` writes `HKCU\Environment` directly through `winreg` and broadcasts `WM_SETTINGCHANGE`.
-- `tests/` runs 20 isolated unit tests with `pytest` and never mutates real `~/.cleanaxirc` or Windows Registry keys.
+- `tests/` runs isolated unit tests with `pytest` and never mutates real `~/.cleanaxirc` or Windows Registry keys.
 
 </details>

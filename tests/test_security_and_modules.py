@@ -295,6 +295,22 @@ def test_app_audit_userassist_and_protection():
     })
     assert intel_drv["category"] == "protected"
 
+    usb_eth = app_audit.classify_app({
+        "name": "RD9700 USB Ethernet Adapter",
+        "package_id": "rd9700",
+        "publisher": "Corechip",
+        "usage_status": "unused",
+    })
+    assert usb_eth["category"] == "protected"
+
+    maint = app_audit.classify_app({
+        "name": "Mozilla Maintenance Service",
+        "package_id": "mozmaint",
+        "publisher": "Mozilla",
+        "usage_status": "unused",
+    })
+    assert maint["category"] == "protected"
+
     # Bloatware signature detected cleanly
     bloat = app_audit.classify_app({
         "name": "Clipchamp.Clipchamp",

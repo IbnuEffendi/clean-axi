@@ -70,37 +70,32 @@ clean-axi audit-ram --format toon
 - `clean-axi audit-apps` surfaces OEM/Store bloatware and apps unused for `> 90` days while protecting runtimes and drivers (`VC++`, `.NET`, `DirectX`, `Intel/AMD/NVIDIA`).
 - `clean-axi audit-ram` reports physical RAM usage, hidden background processes (`bg=true`), Windows Startup entries (Registry Run, Startup folders, non-Windows Logon Scheduled Tasks), and curated optional/bloatware services while protecting core Windows/security processes.
 
-### Phase 2: Interactive User Guidance & Proactive Optimization Tips
+### Phase 2: Progressive Disclosure & Transparent Guidance (1 Decision per Turn)
 
-Follow these mandatory presentation rules so the user never accidentally approves deleting active tools or environments:
+Avoid dumping 20-40 technical items and 4 simultaneous questions in one reply.
+Follow this progressive, transparent presentation structure:
 
-- **Separate Bloatware vs Unused Apps strictly.**
-  Never merge preinstalled bloatware candidates and unused productivity/developer apps (`> 90` days) into a single combined list.
-- **Show inactivity duration and confidence for every Unused App.**
-  For each unused app, state its size, exact `days_unused`, `last_used` date, and `confidence` (`high`, `medium`, or `low` - noting that `low` means CLI/service apps like databases may still be used without GUI tracking).
-- **Explain deletion impact for every Tier 2 Dev/AI Cache item.**
-  Always include the `impact` of deleting each Tier 2 item (for example: re-downloading AI weights, running `pip install` / `uv sync` / `npm install` again, or re-downloading Playwright browsers) and suggest moving via `HF_HOME` / `backup --link` when appropriate.
-- **Always state estimated compression savings upfront.**
-  Whenever proposing `compact`, `compress-sql`, or `cold-archive`, show the user the estimated compressed size and estimated MB/GB saved before asking confirmation, and be honest when files (such as `.mp4` or `.zip`) are already compressed.
-- **Never accept a blanket "yes" for Tier 2, Unused Apps, or Old Files.**
-  A general confirmation may execute Tier 1 safe items only; Tier 2 caches, Unused Apps, and `cold-archive` targets require the user to confirm specific items.
-- **Proactively recommend system optimizations when relevant:**
-  - Run `clean-axi audit-python` if the user has Python projects; if `uv` is not installed and heavy global packages or duplicate `.venv` folders exist, recommend `uv` (`winget install astral-sh.uv`) for zero-copy hardlinked environments.
-  - Recommend disabling preinstalled Store/OEM bloatware (`audit-apps`) and silent startup/background RAM hogs (`audit-ram`) when detected.
-  - Suggest built-in Windows hygiene when applicable (`Storage Sense`, `wsl --shutdown` when `vmmem` holds heavy RAM, or `DISM /Online /Cleanup-Image /StartComponentCleanup` if Windows update cache grows large).
-
-Summarize your Phase 1 findings clearly and ask 2-4 focused questions before running any write action:
-
-1. **Optimization scope:**
-   Do they want **Storage Clean** (Tier 1 caches/logs to Recycle Bin), **RAM & Startup Optimization** (disabling unused silent startup apps and reviewing background RAM hogs), **Old-File Review / Cold Archive**, or **Full PC Optimization**?
-2. **Secondary storage availability & No-SSD fallback:**
-   Look at `clean-axi status`.
-   If a second drive (`D:\`, `E:\`) exists, ask whether large datasets, videos, games, or AI models should be moved there.
-   If no secondary drive exists, offer **Cold Archive** (`clean-axi old-files` -> user picks items to delete vs keep vs bundle into 1 verified `.tar.xz` LZMA archive) for old files they are hesitant to delete.
-3. **Confirm specific Tier 2 items & Unused Apps:**
-   Present Tier 2 items with their deletion `impact` and Unused Apps with `days_unused` + `confidence`, then ask which specific items are no longer needed.
-4. **Check important folders to lock:**
-   Ask if any client, thesis, or sensitive project folders should be protected first via `clean-axi lock add "<pattern>"`.
+- **Initial Reply (Step 1 Only - Clean + Transparent):**
+  1. **System Status (2-3 lines):** Drive C: free/total, RAM used/free, and active `[LOCKED]` patterns.
+  2. **Step 1 Safe Action (Transparent & Human-Readable):** State the exact Tier 1 size and list every included item in 1-2 plain-language lines (never opaque IDs like `electron_githubdesktop_app-3_6_6` or a vague "3 GB cache" without saying what is inside), plus a 1-line guarantee (sent to Recycle Bin, does not touch accounts/projects) and any obvious safe startup toggle (such as unused `OneDrive`).
+  3. **Sneak Peek (2-3 lines, info only - no decision needed yet):** Briefly mention larger optimization areas available for Step 2 (such as Steam/Games, Tier 2 dev/AI caches, Top unused apps, or old personal files / Cold Archive).
+  4. **Single Confirmation Question:** Ask only whether to execute Step 1 first.
+- **Follow-up Turns (Step 2+ - One Area at a Time):**
+  Only after Step 1 finishes (or if the user explicitly asks to inspect deeper), expand one chosen area at a time using these rules:
+  - **Separate Bloatware vs Unused Apps strictly.**
+    Never merge preinstalled bloatware candidates and unused productivity/developer apps (`> 90` days) into a single combined list, and show at most the Top 5-8 largest unused apps by default.
+  - **Show inactivity duration and confidence for every Unused App.**
+    For each unused app, state its size, exact `days_unused`, `last_used` date, and `confidence` (`high`, `medium`, or `low` - noting that `low` means CLI/service apps like databases may still be used without GUI tracking).
+  - **Explain deletion impact for every Tier 2 Dev/AI Cache item.**
+    Always include the `impact` of deleting each Tier 2 item (for example: re-downloading AI weights, running `pip install` / `uv sync` / `npm install` again, or re-downloading Playwright browsers) and suggest moving via `HF_HOME` / `backup --link` when appropriate.
+  - **Always state estimated compression savings upfront.**
+    Whenever proposing `compact`, `compress-sql`, or `cold-archive`, show the user the estimated compressed size and estimated MB/GB saved before asking confirmation, and be honest when files (such as `.mp4` or `.zip`) are already compressed.
+  - **Never accept a blanket "yes" for Tier 2, Unused Apps, or Old Files.**
+    A general confirmation may execute Tier 1 safe items only; Tier 2 caches, Unused Apps, and `cold-archive` targets require the user to confirm specific items.
+  - **Proactively recommend system optimizations when relevant:**
+    - Run `clean-axi audit-python` if the user has Python projects; if `uv` is not installed and heavy global packages or duplicate `.venv` folders exist, recommend `uv` (`winget install astral-sh.uv`) for zero-copy hardlinked environments.
+    - Recommend disabling preinstalled Store/OEM bloatware (`audit-apps`) and silent startup/background RAM hogs (`audit-ram`) when detected.
+    - Suggest built-in Windows hygiene when applicable (`Storage Sense`, `wsl --shutdown` when `vmmem` holds heavy RAM, or `DISM /Online /Cleanup-Image /StartComponentCleanup` if Windows update cache grows large).
 
 ### Phase 3: Action Decision Matrix (Storage, Old Files, RAM, Startup & Services)
 

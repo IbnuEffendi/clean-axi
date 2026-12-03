@@ -41,6 +41,10 @@ PROTECTED_PATTERNS = [
     "python",
     "git ",
     "git-",
+    "ethernet",
+    "usb ",
+    "adapter",
+    "maintenance service",
 ]
 
 BLOATWARE_SIGNATURES = [

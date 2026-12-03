@@ -66,7 +66,7 @@ def print_table_format(scan_data):
 
     print("\n" + "=" * 84)
     print(" COMMAND TIPS:")
-    print("  WizTree-free disk map: clean-axi map --format toon")
+    print("  Built-in disk map:     clean-axi map --format toon")
     print("  App & bloatware audit: clean-axi audit-apps --format toon")
     print("  Preview safe clean:    clean-axi clean --all --dry-run")
     print("  Clean Tier 1 (Trash):  clean-axi clean --all")
@@ -99,7 +99,7 @@ def print_toon_format(scan_data):
 
 
 def _print_map_output(map_data, fmt):
-    """Render WizTree-free disk map in json, toon, or table format."""
+    """Render built-in disk map in json, toon, or table format."""
     if fmt == "json":
         print(json.dumps(map_data, indent=2))
         return
@@ -128,7 +128,7 @@ def _print_map_output(map_data, fmt):
 
     print("\n" + "=" * 92)
     print(
-        f" DISK SPACE MAP (No WizTree Required) | Scanned {map_data['scanned_dirs']} dirs in "
+        f" BUILT-IN DISK SPACE MAP | Scanned {map_data['scanned_dirs']} dirs in "
         f"{map_data['elapsed_seconds']}s"
     )
     print(f" Roots: {', '.join(map_data['roots'])}")
@@ -585,8 +585,8 @@ def build_parser():
     scan_parser.add_argument("--project-dir", type=str, default=None, help="Custom project workspace directory")
     scan_parser.add_argument("--min-mb", type=int, default=10, help="Minimum artifact size in MB to display")
 
-    # Command: map (WizTree-free disk space mapper)
-    map_parser = subparsers.add_parser("map", help="WizTree-free disk usage mapper by top directories and files")
+    # Command: map (built-in disk space mapper)
+    map_parser = subparsers.add_parser("map", help="Built-in multi-threaded disk usage mapper by top directories and files")
     map_parser.add_argument("path", nargs="?", default=None, help="Optional root path to map")
     map_parser.add_argument("--preset", choices=["user", "system", "all"], default="user", help="Scan preset if no path provided")
     map_parser.add_argument("--depth", type=int, default=3, help="Maximum directory depth to include")

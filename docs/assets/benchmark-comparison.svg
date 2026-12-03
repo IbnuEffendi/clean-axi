@@ -1,37 +1,43 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 920 300" width="920" height="300" role="img" aria-label="clean-axi token and runtime benchmark comparison">
-  <rect width="920" height="300" rx="12" fill="#FFFFFF" stroke="#E4E4E7" stroke-width="1.5"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 920 356" width="920" height="356" role="img" aria-label="clean-axi token and runtime benchmark comparison">
+  <rect width="920" height="356" rx="12" fill="#FFFFFF" stroke="#E4E4E7" stroke-width="1.5"/>
 
-  <text x="32" y="38" font-family="ui-sans-serif, system-ui, -apple-system, Segoe UI, sans-serif" font-size="13" font-weight="700" letter-spacing="1.4" fill="#18181B">AGENT CONTEXT PAYLOAD BENCHMARK</text>
+  <text x="32" y="38" font-family="ui-sans-serif, system-ui, -apple-system, Segoe UI, sans-serif" font-size="13" font-weight="700" letter-spacing="1.4" fill="#18181B">AGENT CONTEXT PAYLOAD AND SPEED BENCHMARK</text>
   <text x="888" y="38" text-anchor="end" font-family="ui-monospace, SFMono-Regular, Consolas, monospace" font-size="11" fill="#52525B">MEASURED ON WINDOWS 11  |  PYTHON 3.13</text>
   <line x1="32" y1="54" x2="888" y2="54" stroke="#E4E4E7" stroke-width="1"/>
 
-  <!-- Bar 1: Without Skill -->
-  <text x="32" y="84" font-family="ui-sans-serif, system-ui, sans-serif" font-size="12" font-weight="600" fill="#18181B">Without Skill  -  Raw PowerShell Dumps</text>
-  <text x="888" y="84" text-anchor="end" font-family="ui-monospace, SFMono-Regular, Consolas, monospace" font-size="12" font-weight="600" fill="#52525B">100,966 chars  |  ~25,242 est. tokens</text>
-  <rect x="32" y="94" width="856" height="28" rx="5" fill="#F4F4F5" stroke="#E4E4E7" stroke-width="1"/>
-  <rect x="32" y="94" width="856" height="28" rx="5" fill="#A1A1AA"/>
+  <!-- Bar 1: JSON -->
+  <text x="32" y="82" font-family="ui-sans-serif, system-ui, sans-serif" font-size="12" font-weight="600" fill="#18181B">Same Scan Data  -  Standard JSON Output</text>
+  <text x="888" y="82" text-anchor="end" font-family="ui-monospace, SFMono-Regular, Consolas, monospace" font-size="12" font-weight="600" fill="#52525B">159,257 chars  |  ~39,814 est. tokens</text>
+  <rect x="32" y="90" width="856" height="24" rx="5" fill="#F4F4F5" stroke="#E4E4E7" stroke-width="1"/>
+  <rect x="32" y="90" width="856" height="24" rx="5" fill="#D4D4D8"/>
 
-  <!-- Bar 2: With clean-axi -->
-  <text x="32" y="148" font-family="ui-sans-serif, system-ui, sans-serif" font-size="12" font-weight="700" fill="#09090B">With clean-axi Skill  -  Structured TOON Output</text>
-  <text x="888" y="148" text-anchor="end" font-family="ui-monospace, SFMono-Regular, Consolas, monospace" font-size="12" font-weight="700" fill="#09090B">10,709 chars  |  ~2,677 est. tokens</text>
-  <rect x="32" y="158" width="856" height="28" rx="5" fill="#F4F4F5" stroke="#E4E4E7" stroke-width="1"/>
-  <rect x="32" y="158" width="91" height="28" rx="5" fill="#09090B"/>
-  <rect x="135" y="162" width="166" height="20" rx="4" fill="#18181B"/>
-  <text x="218" y="176" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Consolas, monospace" font-size="10.5" font-weight="700" fill="#FFFFFF">89.4% FEWER TOKENS</text>
+  <!-- Bar 2: Raw PowerShell -->
+  <text x="32" y="138" font-family="ui-sans-serif, system-ui, sans-serif" font-size="12" font-weight="600" fill="#18181B">Without Skill  -  Raw PowerShell Dumps</text>
+  <text x="888" y="138" text-anchor="end" font-family="ui-monospace, SFMono-Regular, Consolas, monospace" font-size="12" font-weight="600" fill="#52525B">100,966 chars  |  ~25,242 est. tokens</text>
+  <rect x="32" y="146" width="856" height="24" rx="5" fill="#F4F4F5" stroke="#E4E4E7" stroke-width="1"/>
+  <rect x="32" y="146" width="543" height="24" rx="5" fill="#71717A"/>
+
+  <!-- Bar 3: TOON -->
+  <text x="32" y="194" font-family="ui-sans-serif, system-ui, sans-serif" font-size="12" font-weight="700" fill="#09090B">With clean-axi Skill  -  Structured TOON Output</text>
+  <text x="888" y="194" text-anchor="end" font-family="ui-monospace, SFMono-Regular, Consolas, monospace" font-size="12" font-weight="700" fill="#09090B">10,720 chars  |  ~2,680 est. tokens</text>
+  <rect x="32" y="202" width="856" height="26" rx="5" fill="#F4F4F5" stroke="#E4E4E7" stroke-width="1"/>
+  <rect x="32" y="202" width="58" height="26" rx="5" fill="#09090B"/>
+  <rect x="102" y="205" width="324" height="20" rx="4" fill="#18181B"/>
+  <text x="264" y="219" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Consolas, monospace" font-size="10.5" font-weight="700" fill="#FFFFFF">93.3% VS JSON   |   89.4% VS RAW POWERSHELL</text>
 
   <!-- 3 Stat Cards -->
-  <rect x="32" y="208" width="272" height="70" rx="8" fill="#FAFAFA" stroke="#E4E4E7" stroke-width="1.2"/>
-  <text x="48" y="236" font-family="ui-monospace, SFMono-Regular, Consolas, monospace" font-size="22" font-weight="700" fill="#09090B">9.4x</text>
-  <text x="48" y="256" font-family="ui-sans-serif, system-ui, sans-serif" font-size="12" font-weight="600" fill="#18181B">Context Efficiency</text>
-  <text x="48" y="270" font-family="ui-monospace, SFMono-Regular, Consolas, monospace" font-size="10.5" fill="#52525B">25,242 down to 2,677 tokens</text>
+  <rect x="32" y="252" width="272" height="80" rx="8" fill="#FAFAFA" stroke="#E4E4E7" stroke-width="1.2"/>
+  <text x="48" y="282" font-family="ui-monospace, SFMono-Regular, Consolas, monospace" font-size="22" font-weight="700" fill="#09090B">14.9x</text>
+  <text x="48" y="302" font-family="ui-sans-serif, system-ui, sans-serif" font-size="12" font-weight="600" fill="#18181B">Smaller Than JSON</text>
+  <text x="48" y="318" font-family="ui-monospace, SFMono-Regular, Consolas, monospace" font-size="10.5" fill="#52525B">39,814 down to 2,680 tokens</text>
 
-  <rect x="324" y="208" width="272" height="70" rx="8" fill="#FAFAFA" stroke="#E4E4E7" stroke-width="1.2"/>
-  <text x="340" y="236" font-family="ui-monospace, SFMono-Regular, Consolas, monospace" font-size="22" font-weight="700" fill="#09090B">10.6s</text>
-  <text x="340" y="256" font-family="ui-sans-serif, system-ui, sans-serif" font-size="12" font-weight="600" fill="#18181B">Full 3-Audit Runtime</text>
-  <text x="340" y="270" font-family="ui-monospace, SFMono-Regular, Consolas, monospace" font-size="10.5" fill="#52525B">scan 5.47s + apps 1.30s + ram 3.82s</text>
+  <rect x="324" y="252" width="272" height="80" rx="8" fill="#FAFAFA" stroke="#E4E4E7" stroke-width="1.2"/>
+  <text x="340" y="282" font-family="ui-monospace, SFMono-Regular, Consolas, monospace" font-size="22" font-weight="700" fill="#09090B">4.16s</text>
+  <text x="340" y="302" font-family="ui-sans-serif, system-ui, sans-serif" font-size="12" font-weight="600" fill="#18181B">Multi-Threaded Disk Map</text>
+  <text x="340" y="318" font-family="ui-monospace, SFMono-Regular, Consolas, monospace" font-size="10.5" fill="#52525B">vs 5.62s PowerShell Get-ChildItem</text>
 
-  <rect x="616" y="208" width="272" height="70" rx="8" fill="#FAFAFA" stroke="#09090B" stroke-width="1.5"/>
-  <text x="632" y="236" font-family="ui-monospace, SFMono-Regular, Consolas, monospace" font-size="22" font-weight="700" fill="#09090B">0</text>
-  <text x="632" y="256" font-family="ui-sans-serif, system-ui, sans-serif" font-size="12" font-weight="600" fill="#18181B">Blind Permanent Deletes</text>
-  <text x="632" y="270" font-family="ui-monospace, SFMono-Regular, Consolas, monospace" font-size="10.5" fill="#52525B">Recycle Bin + Dry-Run + Locklist</text>
+  <rect x="616" y="252" width="272" height="80" rx="8" fill="#FAFAFA" stroke="#09090B" stroke-width="1.5"/>
+  <text x="632" y="282" font-family="ui-monospace, SFMono-Regular, Consolas, monospace" font-size="22" font-weight="700" fill="#09090B">0</text>
+  <text x="632" y="302" font-family="ui-sans-serif, system-ui, sans-serif" font-size="12" font-weight="600" fill="#18181B">Blind Permanent Deletes</text>
+  <text x="632" y="318" font-family="ui-monospace, SFMono-Regular, Consolas, monospace" font-size="10.5" fill="#52525B">Recycle Bin + Dry-Run + Locklist</text>
 </svg>

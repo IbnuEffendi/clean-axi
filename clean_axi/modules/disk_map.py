@@ -10,7 +10,7 @@ from clean_axi.core.utils import format_size, get_available_drives, get_file_siz
 def classify_path(path, is_dir=True):
     """
     Classify a directory or file path into a storage category and recommended action
-    without relying on external WizTree exports.
+    without relying on external disk analyzer exports.
     Returns (category, recommended_action).
     """
     norm = os.path.abspath(os.path.normpath(path)).lower()
@@ -206,7 +206,7 @@ def map_disk_usage(
     use_size_on_disk=False,
 ):
     """
-    WizTree-free multi-threaded disk space mapper.
+    Built-in multi-threaded disk space mapper.
     Produces top directories (up to max_depth) and top large files (>= min_size_mb)
     with category tags, locklist status, and recommended actions.
     """

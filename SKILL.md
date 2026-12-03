@@ -1,19 +1,19 @@
 ---
 name: clean-axi
 description: >
-  Transparent PC optimization CLI tool for storage hygiene, WizTree-free disk mapping,
+  Transparent PC optimization CLI tool for storage hygiene, built-in disk mapping,
   RAM and hidden background process auditing, startup app control, optional/bloatware Windows
   services review, and unused app auditing.
   Use when the user asks to clean their laptop/PC, free up RAM, fix a slow PC, check hidden
   background apps or startup programs, disable bloatware or unused services, check disk space
-  without WizTree, clean caches/build artifacts safely via Recycle Bin, compress SDKs with NTFS LZX,
+  without external disk analyzers, clean caches/build artifacts safely via Recycle Bin, compress SDKs with NTFS LZX,
   move folders with Directory Junctions, or relocate cache environment variables.
   Returns token-efficient TOON or table output.
 ---
 
 # clean-axi
 
-`clean-axi` is a Windows-focused PC optimization CLI tool covering storage hygiene, WizTree-free disk mapping, RAM and silent background process auditing, startup management, optional service review, and safe folder migration.
+`clean-axi` is a Windows-focused PC optimization CLI tool covering storage hygiene, built-in disk mapping, RAM and silent background process auditing, startup management, optional service review, and safe folder migration.
 It returns token-efficient TOON output designed for AI agents as well as formatted human tables.
 
 Run globally:
@@ -52,7 +52,7 @@ Use this workflow whether the user knows exactly what they want or asks generall
 
 ### Phase 1: Full Read-Only Discovery (Storage + RAM + Apps)
 
-Gather complete disk and memory visibility without asking the user for WizTree exports:
+Gather complete disk and memory visibility using built-in scanning without external disk analyzers:
 
 ```sh
 clean-axi status
@@ -101,7 +101,7 @@ Use this decision matrix to guide the user clearly on every category:
 | Store/OEM bloatware or unused apps (`> 90d`) | **Tier 4 (Review)** | User-confirmed uninstall | Present list from `clean-axi audit-apps`; let user run Settings or `winget uninstall` |
 | Unused HKCU startup bloat (`cli_toggle=true`) | **RAM Tier 1 (Safe)** | Reversible startup disable | `clean-axi startup disable "<name>" --dry-run` then remove `--dry-run` |
 | Silent background RAM hogs (`Ollama`, `WSL/Vmmem`, `OneDrive`, `Teams`) | **RAM Tier 2 (Review)** | Ask user to close / `wsl --shutdown` | Explain RAM impact and let user close or disable startup in Task Manager |
-| Optional/bloatware Windows services (`DiagTrack`, `CCleaner`, `PostgreSQL`) | **RAM Tier 3 (Advisory)** | User-approved Manual startup | Suggest `Set-Service -Name "<name>" -StartupType Manual` (Admin PowerShell) or `services.msc` |
+| Optional/bloatware Windows services (`DiagTrack`, `MapsBroker`, `PostgreSQL`) | **RAM Tier 3 (Advisory)** | User-approved Manual startup | Suggest `Set-Service -Name "<name>" -StartupType Manual` (Admin PowerShell) or `services.msc` |
 
 ### Phase 4: Safe Staged Execution & Verification
 
@@ -137,7 +137,7 @@ Use this decision matrix to guide the user clearly on every category:
 | List Windows startup entries | `clean-axi startup list` |
 | Reversibly disable an HKCU startup app | `clean-axi startup disable "<name>" --dry-run` |
 | Re-enable an HKCU startup app | `clean-axi startup enable "<name>"` |
-| WizTree-free disk space map | `clean-axi map --format toon` |
+| Built-in disk space map | `clean-axi map --format toon` |
 | System-wide disk space map | `clean-axi map --preset system --format toon` |
 | Audit installed, unused & bloatware apps | `clean-axi audit-apps --format toon` |
 | Token-dense storage hygiene scan | `clean-axi scan --format toon` |

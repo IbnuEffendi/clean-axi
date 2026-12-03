@@ -1,6 +1,6 @@
 # clean-axi
 
-Safe Windows PC optimization for storage, RAM, startup apps, and bloatware without WizTree.
+Safe Windows PC optimization for storage, RAM, startup apps, and bloatware using built-in disk mapping.
 Built as both a standalone CLI tool and an AI agent skill with strict reversibility and low token overhead.
 
 ![clean-axi 4-phase guided workflow](docs/assets/workflow-diagram.svg)
@@ -9,29 +9,51 @@ Built as both a standalone CLI tool and an AI agent skill with strict reversibil
 
 ## Ringkasan Singkat Bahasa Indonesia
 
-- **Fungsi utama** membersihkan cache aman ke Recycle Bin, memetakan folder terbesar tanpa WizTree, mengaudit aplikasi lama maupun bloatware, serta mengecek pemakaian RAM beserta startup diam-diam.
+- **Fungsi utama** membersihkan cache aman ke Recycle Bin, memetakan folder terbesar secara otomatis, mengaudit aplikasi lama maupun bloatware, serta mengecek pemakaian RAM beserta startup diam-diam.
 - **Keamanan terjamin** memakai Windows Recycle Bin sebagai mode bawaan, locklist untuk melindungi folder penting, pemblokiran path sistem, serta tanpa pernah mematikan proses secara paksa.
 - **Cara pasang cepat** clone repo ini lalu jalankan `.\install.bat` untuk menginstal CLI sekaligus mendaftarkan skill ke Antigravity, Claude Code, dan `.agents`.
-- **Contoh prompt natural** cukup ketik *"bersihkan dan optimalkan laptop saya"*, *"disk C penuh cek tanpa WizTree"*, maupun *"cek RAM, startup diam-diam, dan bloatware"* di AI agent Anda.
+- **Contoh prompt natural** cukup ketik *"bersihkan dan optimalkan laptop saya"*, *"disk C penuh cek folder terbesar"*, maupun *"cek RAM, startup diam-diam, dan bloatware"* di AI agent Anda.
 
 ---
 
-## Why Use the Skill - Benchmark Comparison
+## Benchmarks and Comparisons
 
-Without a structured skill, an AI agent has to dump raw PowerShell tables and guess which folders are safe to touch.
-With `clean-axi`, the agent reads compact TOON summaries, skips manual WizTree exports, and follows a verified 4-phase safety playbook.
+Without a structured skill, an AI agent either dumps huge raw PowerShell tables into context or parses verbose JSON payloads.
+With `clean-axi`, the agent reads compact TOON summaries, runs built-in multi-threaded disk mapping, and follows a verified 4-phase safety playbook.
 
-![Agent context payload benchmark](docs/assets/benchmark-comparison.svg)
+![Agent context payload and speed benchmark](docs/assets/benchmark-comparison.svg)
+
+### Same-Data Output Format Benchmark
+
+Measured across `scan`, `audit-apps`, and `audit-ram` on the exact same Windows 11 system state:
+
+| Output Format | Total Characters | Estimated Tokens | Size vs JSON |
+| :--- | :--- | :--- | :--- |
+| `--format json` | `159,257` | `~39,814` | Baseline |
+| `--format table` | `11,253` | `~2,813` | `92.9%` smaller |
+| `--format toon` | `10,720` | `~2,680` | **`93.3%` smaller** |
+
+### Workflow and Speed Comparison
 
 | Metric | Without Skill | With `clean-axi` Skill |
 | :--- | :--- | :--- |
-| **Context Payload** | `100,966` chars and `~25,242` est. tokens across `Get-Process`, `Get-AppxPackage`, `Win32_Service` | `10,709` chars and `~2,677` est. tokens across `scan`, `audit-apps`, `audit-ram` - **89.4% reduction** |
-| **Disk Discovery** | Manual WizTree CSV export before the agent can see Drive C | Built-in multi-threaded `map` with auto-categorized paths and zero Admin prompts |
-| **App and RAM Visibility** | Unfiltered raw process and package lists with no usage age | Win32 + UWP + `UserAssist` history + grouped RAM + Startup + curated optional services |
-| **Deletion Safety** | Ad-hoc `Remove-Item` risk with no tiering or undo | Recycle Bin by default, persistent locklist, 4-tier risk gating, mandatory `--dry-run` |
-| **User Experience** | Agent either dumps raw scripts on the user or acts blindly | Interactive Q&A guides uncertain users before changing any state |
+| **Raw Diagnostic Payload** | `100,966` chars and `~25,242` est. tokens across `Get-Process`, `Get-AppxPackage`, `Win32_Service` | `10,720` chars and `~2,680` est. tokens across `scan`, `audit-apps`, `audit-ram` - **89.4% reduction** |
+| **Disk Scan Speed on Documents** | `5.62s` via single-threaded `Get-ChildItem -Recurse` with no tree ranking | `4.16s` via multi-threaded `map` with top-folder tree, file ranking, and category tags |
+| **Agent Turn Overhead** | Multiple ad-hoc commands with manual `PermissionError` and junction retries | Structured read-only commands with built-in permission and junction handling |
+| **App and RAM Visibility** | Unfiltered process and package lists with no usage age | Win32 + UWP + `UserAssist` history + grouped RAM + Startup + curated optional services |
 
-Numbers above were measured directly on Windows 11 with Python 3.13 across `scan`, `audit-apps`, and `audit-ram`.
+---
+
+## Why clean-axi vs Conventional GUI Cleaners
+
+| Aspect | Conventional GUI Cleaners | `clean-axi` |
+| :--- | :--- | :--- |
+| **Workflow** | Manual GUI clicks with no AI agent guidance | AI-native CLI and interactive 4-phase guided skill |
+| **Default Deletion** | Permanent deletion by default | **Windows Recycle Bin** by default with `--dry-run` preview |
+| **Folder Protection** | Manual per-folder exclusion lists | **Persistent locklist** plus automatic system path and junction guards |
+| **Registry Risk** | Often includes aggressive registry cleaners | Zero registry cleaning to preserve OS stability |
+| **Developer and AI Context** | Blind to `node_modules`, `target`, `.venv`, `.ollama`, `.huggingface`, and `.sql` dumps | Detects dev artifacts, checks Git `stale` age, gzips `.sql`, compresses SDKs with `NTFS LZX`, and moves folders via Directory Junctions |
+| **Background Footprint** | Installs resident updaters, background services, and upgrade prompts | Zero background services when idle and 100% local open-source Python |
 
 ---
 
@@ -90,19 +112,9 @@ You do not need to memorize CLI flags once `SKILL.md` is installed.
 Ask your AI agent in plain English or Indonesian:
 
 - *"Clean and optimize my PC, check both storage and RAM."*
-- *"My C drive is almost full, map the biggest folders without WizTree."*
+- *"My C drive is almost full, map the biggest folders automatically."*
 - *"Check why my laptop is slow, inspect silent background apps, startup programs, and bloatware."*
 - *"Cek aplikasi yang sudah lama tidak dipakai dan bloatware yang aman dihapus."*
-
----
-
-## Safety Architecture
-
-- **Reversible by default** because `clean`, `backup --delete-source`, `archive`, and `compress-sql --delete-original` send removed items to the Windows Recycle Bin unless `--permanent` is explicitly passed.
-- **Persistent locklist** stored in `~/.cleanaxirc` protects sensitive folders across every destructive module.
-- **Protected system boundaries** block Drive roots, `Windows`, `Program Files`, `UserProfile` roots, NTFS junctions, and path traversal names.
-- **Zero auto-kill and zero auto-uninstall** because `audit-apps`, `audit-ram`, and optional service checks are strictly read-only, while `startup disable` only toggles reversible `HKCU` `StartupApproved` flags.
-- **Verified migrations** check `robocopy` exit codes, byte counts, and file counts before atomic NTFS Junction swaps with automatic rollback on failure.
 
 ---
 
@@ -111,7 +123,7 @@ Ask your AI agent in plain English or Indonesian:
 <details>
 <summary>Expand Full CLI Reference</summary>
 
-### Disk Status and WizTree-Free Mapping
+### Disk Status and Built-In Mapping
 ```sh
 clean-axi status
 clean-axi map --format table
@@ -165,10 +177,10 @@ clean-axi audit-python
 <details>
 <summary>Expand Developer Architecture Notes</summary>
 
-- `clean_axi/core/safety.py` implements Win32 `SHFileOperationW` Recycle Bin deletion, `GetCompressedFileSizeW` helpers, junction detection, protected system path guards, and PowerShell `New-Item -ItemType Junction` via environment variables without shell interpolation.
+- `clean_axi/core/safety.py` implements Win32 `SHFileOperationW` Recycle Bin deletion, junction detection, protected system path guards, and PowerShell `New-Item -ItemType Junction` via environment variables without shell interpolation.
 - `clean_axi/modules/disk_map.py` uses `ThreadPoolExecutor` over `os.scandir` while skipping junctions and classifying paths into `cache`, `dev_artifacts`, `dev_sdk`, `ai_models`, `vm_container`, `games`, `media_downloads`, and `app_data`.
-- `clean_axi/modules/app_audit.py` reads Win32 `Uninstall` keys via `winreg`, `Get-AppxPackage` via JSON, and ROT13 + 72-byte binary timestamps from `UserAssist` while shielding runtimes and drivers.
-- `clean_axi/modules/ram_audit.py` reads physical memory via `GlobalMemoryStatusEx`, groups background processes by `MainWindowHandle`, inspects `Run` + `StartupApproved\Run` + Startup folders + logon tasks, and filters running/auto services through a curated optional-service allowlist.
+- `clean_axi/modules/app_audit.py` reads Win32 `Uninstall` keys via `winreg`, `Get-AppxPackage` via JSON, and ROT13 plus 72-byte binary timestamps from `UserAssist` while shielding runtimes and drivers.
+- `clean_axi/modules/ram_audit.py` reads physical memory via `GlobalMemoryStatusEx`, groups background processes by `MainWindowHandle`, inspects `Run` plus `StartupApproved\Run` plus Startup folders plus logon tasks, and filters running services through a curated optional-service allowlist.
 - `clean_axi/modules/env_manager.py` writes `HKCU\Environment` directly through `winreg` and broadcasts `WM_SETTINGCHANGE`.
 - `tests/` runs 20 isolated unit tests with `pytest` and never mutates real `~/.cleanaxirc` or Windows Registry keys.
 

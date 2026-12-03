@@ -1,0 +1,69 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 920 320" width="920" height="320" role="img" aria-label="clean-axi 4-phase guided optimization workflow">
+  <rect width="920" height="320" rx="12" fill="#FFFFFF" stroke="#E4E4E7" stroke-width="1.5"/>
+
+  <text x="32" y="38" font-family="ui-sans-serif, system-ui, -apple-system, Segoe UI, sans-serif" font-size="13" font-weight="700" letter-spacing="1.4" fill="#18181B">CLEAN-AXI GUIDED WORKFLOW</text>
+  <text x="888" y="38" text-anchor="end" font-family="ui-monospace, SFMono-Regular, Consolas, monospace" font-size="11" fill="#52525B">v0.6.0  |  READ-ONLY FIRST</text>
+  <line x1="32" y1="54" x2="888" y2="54" stroke="#E4E4E7" stroke-width="1"/>
+
+  <!-- Box 1 -->
+  <rect x="32" y="76" width="194" height="154" rx="8" fill="#FAFAFA" stroke="#18181B" stroke-width="1.5"/>
+  <rect x="32" y="76" width="194" height="32" rx="8" fill="#18181B"/>
+  <rect x="32" y="96" width="194" height="12" fill="#18181B"/>
+  <text x="46" y="97" font-family="ui-monospace, SFMono-Regular, Consolas, monospace" font-size="11" font-weight="700" fill="#FFFFFF">01  DISCOVERY</text>
+  <text x="46" y="130" font-family="ui-sans-serif, system-ui, sans-serif" font-size="12" font-weight="600" fill="#09090B">100% Read-Only Audit</text>
+  <text x="46" y="152" font-family="ui-monospace, SFMono-Regular, Consolas, monospace" font-size="11" fill="#52525B">status, lock list</text>
+  <text x="46" y="170" font-family="ui-monospace, SFMono-Regular, Consolas, monospace" font-size="11" fill="#52525B">map  [no WizTree]</text>
+  <text x="46" y="188" font-family="ui-monospace, SFMono-Regular, Consolas, monospace" font-size="11" fill="#52525B">scan, audit-apps</text>
+  <text x="46" y="206" font-family="ui-monospace, SFMono-Regular, Consolas, monospace" font-size="11" fill="#52525B">audit-ram</text>
+
+  <!-- Arrow 1 -->
+  <line x1="226" y1="153" x2="248" y2="153" stroke="#18181B" stroke-width="1.5"/>
+  <polygon points="248,148 256,153 248,158" fill="#18181B"/>
+
+  <!-- Box 2 -->
+  <rect x="256" y="76" width="194" height="154" rx="8" fill="#FAFAFA" stroke="#18181B" stroke-width="1.5"/>
+  <rect x="256" y="76" width="194" height="32" rx="8" fill="#18181B"/>
+  <rect x="256" y="96" width="194" height="12" fill="#18181B"/>
+  <text x="270" y="97" font-family="ui-monospace, SFMono-Regular, Consolas, monospace" font-size="11" font-weight="700" fill="#FFFFFF">02  GUIDED TRIAGE</text>
+  <text x="270" y="130" font-family="ui-sans-serif, system-ui, sans-serif" font-size="12" font-weight="600" fill="#09090B">Interactive Q&amp;A</text>
+  <text x="270" y="152" font-family="ui-sans-serif, system-ui, sans-serif" font-size="11" fill="#52525B">Storage, RAM, or both</text>
+  <text x="270" y="170" font-family="ui-sans-serif, system-ui, sans-serif" font-size="11" fill="#52525B">Check secondary drive</text>
+  <text x="270" y="188" font-family="ui-sans-serif, system-ui, sans-serif" font-size="11" fill="#52525B">Confirm active apps</text>
+  <text x="270" y="206" font-family="ui-sans-serif, system-ui, sans-serif" font-size="11" fill="#52525B">Lock sensitive folders</text>
+
+  <!-- Arrow 2 -->
+  <line x1="450" y1="153" x2="472" y2="153" stroke="#18181B" stroke-width="1.5"/>
+  <polygon points="472,148 480,153 472,158" fill="#18181B"/>
+
+  <!-- Box 3 -->
+  <rect x="480" y="76" width="194" height="154" rx="8" fill="#FAFAFA" stroke="#18181B" stroke-width="1.5"/>
+  <rect x="480" y="76" width="194" height="32" rx="8" fill="#18181B"/>
+  <rect x="480" y="96" width="194" height="12" fill="#18181B"/>
+  <text x="494" y="97" font-family="ui-monospace, SFMono-Regular, Consolas, monospace" font-size="11" font-weight="700" fill="#FFFFFF">03  RISK MATRIX</text>
+  <text x="494" y="130" font-family="ui-sans-serif, system-ui, sans-serif" font-size="12" font-weight="600" fill="#09090B">4-Tier Classification</text>
+  <text x="494" y="152" font-family="ui-sans-serif, system-ui, sans-serif" font-size="11" fill="#52525B">Tier 1 - Safe Recycle</text>
+  <text x="494" y="170" font-family="ui-sans-serif, system-ui, sans-serif" font-size="11" fill="#52525B">Tier 2 - Ask First</text>
+  <text x="494" y="188" font-family="ui-sans-serif, system-ui, sans-serif" font-size="11" fill="#52525B">Tier 3 - Move / LZX</text>
+  <text x="494" y="206" font-family="ui-sans-serif, system-ui, sans-serif" font-size="11" fill="#52525B">Tier 4 - App / Service</text>
+
+  <!-- Arrow 3 -->
+  <line x1="674" y1="153" x2="696" y2="153" stroke="#18181B" stroke-width="1.5"/>
+  <polygon points="696,148 704,153 696,158" fill="#18181B"/>
+
+  <!-- Box 4 -->
+  <rect x="704" y="76" width="184" height="154" rx="8" fill="#FAFAFA" stroke="#09090B" stroke-width="2"/>
+  <rect x="704" y="76" width="184" height="32" rx="8" fill="#09090B"/>
+  <rect x="704" y="96" width="184" height="12" fill="#09090B"/>
+  <text x="718" y="97" font-family="ui-monospace, SFMono-Regular, Consolas, monospace" font-size="11" font-weight="700" fill="#FFFFFF">04  SAFE EXECUTE</text>
+  <text x="718" y="130" font-family="ui-sans-serif, system-ui, sans-serif" font-size="12" font-weight="600" fill="#09090B">Reversible by Default</text>
+  <text x="718" y="152" font-family="ui-sans-serif, system-ui, sans-serif" font-size="11" fill="#52525B">Mandatory --dry-run</text>
+  <text x="718" y="170" font-family="ui-sans-serif, system-ui, sans-serif" font-size="11" fill="#52525B">Windows Recycle Bin</text>
+  <text x="718" y="188" font-family="ui-sans-serif, system-ui, sans-serif" font-size="11" fill="#52525B">HKCU Startup Toggle</text>
+  <text x="718" y="206" font-family="ui-sans-serif, system-ui, sans-serif" font-size="11" fill="#52525B">Before/After Verify</text>
+
+  <!-- Bottom Guardrails Bar -->
+  <rect x="32" y="254" width="856" height="42" rx="6" fill="#09090B"/>
+  <text x="460" y="279" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Consolas, monospace" font-size="11" font-weight="600" fill="#F4F4F5">
+    SAFETY GUARDRAILS   |   Persistent Locklist   |   System Path Block   |   Atomic Junction Rollback   |   Zero Auto-Kill
+  </text>
+</svg>

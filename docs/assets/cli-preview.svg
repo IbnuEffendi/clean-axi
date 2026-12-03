@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 920 340" width="920" height="340" role="img" aria-label="clean-axi monochrome CLI terminal preview">
+  <rect width="920" height="340" rx="12" fill="#09090B" stroke="#27272A" stroke-width="1.5"/>
+
+  <!-- Title Bar -->
+  <rect width="920" height="38" rx="12" fill="#18181B"/>
+  <rect y="26" width="920" height="12" fill="#18181B"/>
+  <circle cx="24" cy="19" r="5" fill="#52525B"/>
+  <circle cx="42" cy="19" r="5" fill="#52525B"/>
+  <circle cx="60" cy="19" r="5" fill="#52525B"/>
+  <text x="460" y="23" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Consolas, monospace" font-size="11.5" fill="#A1A1AA">PowerShell  -  clean-axi v0.6.0</text>
+  <line x1="0" y1="38" x2="920" y2="38" stroke="#27272A" stroke-width="1"/>
+
+  <!-- Terminal Body -->
+  <text x="26" y="66" font-family="ui-monospace, SFMono-Regular, Consolas, monospace" font-size="12" fill="#FFFFFF" font-weight="700">PS C:\Users\dev&gt; clean-axi status</text>
+  <text x="26" y="86" font-family="ui-monospace, SFMono-Regular, Consolas, monospace" font-size="12" fill="#D4D4D8">C: Free: 56.71 GB / 236.52 GB  [76.0% used]</text>
+
+  <text x="26" y="116" font-family="ui-monospace, SFMono-Regular, Consolas, monospace" font-size="12" fill="#FFFFFF" font-weight="700">PS C:\Users\dev&gt; clean-axi audit-ram --format toon</text>
+  <text x="26" y="136" font-family="ui-monospace, SFMono-Regular, Consolas, monospace" font-size="12" fill="#D4D4D8">[RAM_SUMMARY] Used=9.34 GB Available=6.41 GB Total=15.75 GB UsedPct=59.3% BgHogs=12 StartupEnabled=5/10</text>
+  <text x="26" y="154" font-family="ui-monospace, SFMono-Regular, Consolas, monospace" font-size="12" fill="#A1A1AA">  proc: name="OneDrive" mem="121.17 MB" bg=true cat=bloat_or_optional_bg</text>
+  <text x="26" y="172" font-family="ui-monospace, SFMono-Regular, Consolas, monospace" font-size="12" fill="#A1A1AA">  startup: name="OneDrive" scope=hkcu_run enabled=true cat=bloatware_startup cli_toggle=true</text>
+  <text x="26" y="190" font-family="ui-monospace, SFMono-Regular, Consolas, monospace" font-size="12" fill="#A1A1AA">  service: name="edgeupdate" state=Stopped start=Auto cat=optional_service</text>
+
+  <text x="26" y="220" font-family="ui-monospace, SFMono-Regular, Consolas, monospace" font-size="12" fill="#FFFFFF" font-weight="700">PS C:\Users\dev&gt; clean-axi clean --all --dry-run</text>
+  <text x="26" y="240" font-family="ui-monospace, SFMono-Regular, Consolas, monospace" font-size="12" fill="#A1A1AA">[INFO] --all targets Tier 1 safe items only  |  skipping 7 Tier 2 items</text>
+  <text x="26" y="258" font-family="ui-monospace, SFMono-Regular, Consolas, monospace" font-size="12" fill="#D4D4D8">[DRY-RUN SIMULATION | RECYCLE BIN]  Disk C: Free Before = 56.71 GB</text>
+  <text x="26" y="276" font-family="ui-monospace, SFMono-Regular, Consolas, monospace" font-size="12" fill="#A1A1AA">[1/8] Spotify Stream &amp; Track Cache  -&gt;  DRY_RUN | Would clean 601.95 MB</text>
+  <text x="26" y="294" font-family="ui-monospace, SFMono-Regular, Consolas, monospace" font-size="12" fill="#A1A1AA">[6/8] GitHubDesktop Old Version app-3.6.6  -&gt;  DRY_RUN | Would clean 716.81 MB</text>
+  <text x="26" y="316" font-family="ui-monospace, SFMono-Regular, Consolas, monospace" font-size="12" fill="#FFFFFF" font-weight="700">SIMULATION FINISHED [RECYCLE BIN]: Total Reclaimable = 3.20 GB</text>
+</svg>

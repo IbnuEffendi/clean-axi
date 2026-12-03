@@ -1,42 +1,53 @@
 # clean-axi
 
-Transparent Windows PC Optimization CLI & AI Agent Skill (v0.6.0).
+Safe Windows PC optimization for storage, RAM, startup apps, and bloatware without WizTree.
+Built as both a standalone CLI tool and an AI agent skill with strict reversibility and low token overhead.
 
-`clean-axi` adalah tool baris perintah (CLI) dan skill AI agent untuk mengoptimalkan **storage**, **RAM**, **startup apps**, dan **aplikasi/bloatware** di Windows secara aman dan transparan.
-Tool ini menggantikan kebutuhan export manual WizTree lewat pemetaan disk multi-threaded bawaan, memindai cache dan artefak build berdasarkan tingkat risiko, mendeteksi proses background diam-diam, serta menonaktifkan startup apps secara reversibel.
-
----
-
-## Jaminan Keamanan Utama (v0.6.0)
-
-1. **Recycle Bin by Default:**
-   Penghapusan file dan folder melalui `clean`, `backup --delete-source`, `archive`, dan `compress-sql --delete-original` otomatis dikirim ke Windows Recycle Bin kecuali flag `--permanent` diberikan secara eksplisit.
-2. **Model Risiko 4 Tier:**
-   - **Tier 1 (`tier1_safe`):** Windows Temp, CrashDumps, log aplikasi, cache media (Spotify, Discord, Steam, CapCut, Intel Shader), duplikat Electron lama yang tidak sedang berjalan, dan scratch agent yatim.
-   - **Tier 2 (`tier2_confirm`):** Artefak build project (`node_modules`, `target`, `.venv`, `build`, `dist`), cache `pip`/`npm`, `Playwright` browsers, serta model AI `HuggingFace`.
-     Perintah `clean-axi clean --all` hanya membersihkan Tier 1 kecuali `--include-tier2` diberikan.
-   - **Tier 3 (Move / Compress / Archive):** Kompresi SDK in-place (`NTFS LZX`), migrasi folder ke drive kedua dengan NTFS Directory Junction (`--link`), kompresi `.sql` terverifikasi CRC32, dan relokasi environment variable.
-   - **Tier 4 (Review Read-Only):** Audit aplikasi lama/bloatware, proses background RAM, dan Windows services opsional.
-3. **Locklist Persisten & Guard Path Sistem:**
-   Locklist di `~/.cleanaxirc` ditegakkan di seluruh perintah destruktif, disertai blokir path sistem Windows (`C:\Windows`, root drive, `UserProfile`), junction/symlink, dan path traversal.
-4. **Audit RAM & Services 100% Read-Only:**
-   `audit-apps` dan `audit-ram` tidak pernah melakukan auto-kill proses, auto-uninstall aplikasi, atau auto-disable service Windows.
-   Kontrol startup (`startup disable/enable`) hanya mengubah entry `HKCU\...\Run` lewat `StartupApproved\Run` (reversibel via Task Manager) dan memblokir entry sistem/driver.
-5. **Atomic Backup & Registry API Aman:**
-   `backup --link` memverifikasi exit code `robocopy` (`< 8`) dan jumlah byte/file hasil salinan sebelum melakukan swap atomik dengan rollback otomatis jika junction gagal.
-   `env set` menulis langsung ke `HKCU\Environment` via `winreg` tanpa interpolasi shell/PowerShell.
+![clean-axi 4-phase guided workflow](docs/assets/workflow-diagram.svg)
 
 ---
 
-## Cara Install CLI & Skill
+## Ringkasan Singkat Bahasa Indonesia
 
-### Prasyarat
-- Windows 10 atau Windows 11.
-- Python 3.8+ dan `pip`.
-- `git` (opsional, jika clone langsung dari GitHub).
+- **Fungsi utama** membersihkan cache aman ke Recycle Bin, memetakan folder terbesar tanpa WizTree, mengaudit aplikasi lama maupun bloatware, serta mengecek pemakaian RAM beserta startup diam-diam.
+- **Keamanan terjamin** memakai Windows Recycle Bin sebagai mode bawaan, locklist untuk melindungi folder penting, pemblokiran path sistem, serta tanpa pernah mematikan proses secara paksa.
+- **Cara pasang cepat** clone repo ini lalu jalankan `.\install.bat` untuk menginstal CLI sekaligus mendaftarkan skill ke Antigravity, Claude Code, dan `.agents`.
+- **Contoh prompt natural** cukup ketik *"bersihkan dan optimalkan laptop saya"*, *"disk C penuh cek tanpa WizTree"*, maupun *"cek RAM, startup diam-diam, dan bloatware"* di AI agent Anda.
 
-### Opsi 1 - Instalasi Otomatis (`install.bat`)
-Script `install.bat` akan memasang CLI `clean-axi` secara global dan otomatis menyalin `SKILL.md` ke folder skill **Antigravity / Gemini**, **Claude Code**, dan **`.agents`** jika folder konfigurasi tersebut terdeteksi:
+---
+
+## Why Use the Skill - Benchmark Comparison
+
+Without a structured skill, an AI agent has to dump raw PowerShell tables and guess which folders are safe to touch.
+With `clean-axi`, the agent reads compact TOON summaries, skips manual WizTree exports, and follows a verified 4-phase safety playbook.
+
+![Agent context payload benchmark](docs/assets/benchmark-comparison.svg)
+
+| Metric | Without Skill | With `clean-axi` Skill |
+| :--- | :--- | :--- |
+| **Context Payload** | `100,966` chars and `~25,242` est. tokens across `Get-Process`, `Get-AppxPackage`, `Win32_Service` | `10,709` chars and `~2,677` est. tokens across `scan`, `audit-apps`, `audit-ram` - **89.4% reduction** |
+| **Disk Discovery** | Manual WizTree CSV export before the agent can see Drive C | Built-in multi-threaded `map` with auto-categorized paths and zero Admin prompts |
+| **App and RAM Visibility** | Unfiltered raw process and package lists with no usage age | Win32 + UWP + `UserAssist` history + grouped RAM + Startup + curated optional services |
+| **Deletion Safety** | Ad-hoc `Remove-Item` risk with no tiering or undo | Recycle Bin by default, persistent locklist, 4-tier risk gating, mandatory `--dry-run` |
+| **User Experience** | Agent either dumps raw scripts on the user or acts blindly | Interactive Q&A guides uncertain users before changing any state |
+
+Numbers above were measured directly on Windows 11 with Python 3.13 across `scan`, `audit-apps`, and `audit-ram`.
+
+---
+
+## Terminal Preview
+
+![clean-axi monochrome CLI preview](docs/assets/cli-preview.svg)
+
+---
+
+## Quick Install
+
+Requires Windows 10 or Windows 11 with Python 3.8+ and `pip`.
+
+### Option 1 - Automatic Windows Installer
+
+Clone the repository and run `install.bat` to install `clean-axi` globally and copy `SKILL.md` into every detected agent folder for Antigravity, Claude Code, and `.agents`:
 
 ```powershell
 git clone https://github.com/IbnuEffendi/clean-axi.git
@@ -44,67 +55,63 @@ cd clean-axi
 .\install.bat
 ```
 
-### Opsi 2 - Instalasi Manual (CLI + Copy `SKILL.md`)
+### Option 2 - Manual Setup
 
-1. **Install CLI secara global:**
+1. Install the CLI package globally:
    ```powershell
    git clone https://github.com/IbnuEffendi/clean-axi.git
    cd clean-axi
    pip install -e .
    ```
-   Atau langsung dari GitHub tanpa clone manual:
+2. Copy `SKILL.md` into your AI agent skill directory:
    ```powershell
-   pip install git+https://github.com/IbnuEffendi/clean-axi.git
+   # Antigravity / Gemini
+   mkdir "$env:USERPROFILE\.gemini\config\skills\clean-axi" -Force
+   Copy-Item ".\SKILL.md" "$env:USERPROFILE\.gemini\config\skills\clean-axi\SKILL.md" -Force
+
+   # Claude Code
+   mkdir "$env:USERPROFILE\.claude\skills\clean-axi" -Force
+   Copy-Item ".\SKILL.md" "$env:USERPROFILE\.claude\skills\clean-axi\SKILL.md" -Force
+
+   # Generic .agents
+   mkdir "$env:USERPROFILE\.agents\skills\clean-axi" -Force
+   Copy-Item ".\SKILL.md" "$env:USERPROFILE\.agents\skills\clean-axi\SKILL.md" -Force
    ```
-
-2. **Daftarkan `SKILL.md` ke AI agent pilihan Anda:**
-
-   - **Antigravity / Gemini CLI:**
-     ```powershell
-     mkdir "$env:USERPROFILE\.gemini\config\skills\clean-axi" -Force
-     Copy-Item ".\SKILL.md" "$env:USERPROFILE\.gemini\config\skills\clean-axi\SKILL.md" -Force
-     ```
-   - **Claude Code:**
-     ```powershell
-     mkdir "$env:USERPROFILE\.claude\skills\clean-axi" -Force
-     Copy-Item ".\SKILL.md" "$env:USERPROFILE\.claude\skills\clean-axi\SKILL.md" -Force
-     ```
-   - **Agent lain yang memakai `.agents`:**
-     ```powershell
-     mkdir "$env:USERPROFILE\.agents\skills\clean-axi" -Force
-     Copy-Item ".\SKILL.md" "$env:USERPROFILE\.agents\skills\clean-axi\SKILL.md" -Force
-     ```
-
-3. **Verifikasi instalasi:**
+3. Verify the installation:
    ```powershell
    clean-axi status
    ```
 
 ---
 
-## Cara Memakai Lewat AI Agent (Contoh Prompt)
+## Natural Prompt Examples
 
-Setelah `SKILL.md` terpasang, Anda tidak perlu menghafal perintah CLI.
-Cukup ketik permintaan dengan bahasa natural kepada AI agent Anda:
+You do not need to memorize CLI flags once `SKILL.md` is installed.
+Ask your AI agent in plain English or Indonesian:
 
-- **Optimasi PC menyeluruh (Storage + RAM):**
-  *"Bersihkan dan optimalkan laptop saya, cek storage sama RAM."*
-- **Cek ruang disk tanpa WizTree:**
-  *"Disk C saya penuh, cek apa yang paling banyak makan tempat tanpa WizTree."*
-- **Cek RAM, startup diam-diam & bloatware:**
-  *"Laptop terasa lemot, cek aplikasi yang jalan diam-diam di background, startup apps, dan bloatware yang bisa dimatikan."*
-- **Audit aplikasi yang jarang dipakai:**
-  *"Cek aplikasi yang sudah lama tidak saya pakai dan kandidat bloatware di Windows."*
-- **Memicu skill secara eksplisit:**
-  *"Pakai skill clean-axi untuk audit laptop saya."*
-
-Agent akan otomatis menjalankan audit read-only terlebih dahulu, memandu Anda dengan pertanyaan singkat jika diperlukan, menampilkan preview `--dry-run`, dan meminta konfirmasi sebelum mengubah apa pun.
+- *"Clean and optimize my PC, check both storage and RAM."*
+- *"My C drive is almost full, map the biggest folders without WizTree."*
+- *"Check why my laptop is slow, inspect silent background apps, startup programs, and bloatware."*
+- *"Cek aplikasi yang sudah lama tidak dipakai dan bloatware yang aman dihapus."*
 
 ---
 
-## Referensi Perintah CLI
+## Safety Architecture
 
-### 1. Pemetaan Disk & Status Storage (Tanpa WizTree)
+- **Reversible by default** because `clean`, `backup --delete-source`, `archive`, and `compress-sql --delete-original` send removed items to the Windows Recycle Bin unless `--permanent` is explicitly passed.
+- **Persistent locklist** stored in `~/.cleanaxirc` protects sensitive folders across every destructive module.
+- **Protected system boundaries** block Drive roots, `Windows`, `Program Files`, `UserProfile` roots, NTFS junctions, and path traversal names.
+- **Zero auto-kill and zero auto-uninstall** because `audit-apps`, `audit-ram`, and optional service checks are strictly read-only, while `startup disable` only toggles reversible `HKCU` `StartupApproved` flags.
+- **Verified migrations** check `robocopy` exit codes, byte counts, and file counts before atomic NTFS Junction swaps with automatic rollback on failure.
+
+---
+
+## Developer Details and Full CLI Reference
+
+<details>
+<summary>Expand Full CLI Reference</summary>
+
+### Disk Status and WizTree-Free Mapping
 ```sh
 clean-axi status
 clean-axi map --format table
@@ -112,7 +119,7 @@ clean-axi map --preset system --depth 3 --top 20
 clean-axi map --format toon
 ```
 
-### 2. Scan & Pembersihan Aman (Recycle Bin Default)
+### Safe Hygiene Scan and Cleanup
 ```sh
 clean-axi scan --format table
 clean-axi clean --all --dry-run
@@ -121,23 +128,23 @@ clean-axi clean --target spotify_cache --dry-run
 clean-axi clean --all --include-tier2 --dry-run
 ```
 
-### 3. Audit RAM, Background Apps, Startup & Services
+### RAM, Background Processes, Startup, and Services
 ```sh
 clean-axi audit-ram
 clean-axi audit-ram --format toon
 clean-axi startup list
-clean-axi startup disable "<nama-entry>" --dry-run
-clean-axi startup enable "<nama-entry>"
+clean-axi startup disable "<entry-name>" --dry-run
+clean-axi startup enable "<entry-name>"
 ```
 
-### 4. Audit Aplikasi Lama & Bloatware
+### Installed Apps and Bloatware Audit
 ```sh
 clean-axi audit-apps
 clean-axi audit-apps --unused-days 90 --format toon
 clean-axi audit-apps --bloatware-only
 ```
 
-### 5. Kompresi SDK, Backup + Junction, Staging & Env Var
+### SDK Compression, Junction Backup, Staging, and Environment Relocation
 ```sh
 clean-axi compact --sdk flutter --dry-run
 clean-axi backup "C:\path\to\dataset" "D:\DATASETS" --link --dry-run
@@ -152,3 +159,17 @@ clean-axi triage
 clean-axi compress-sql --all --dry-run
 clean-axi audit-python
 ```
+
+</details>
+
+<details>
+<summary>Expand Developer Architecture Notes</summary>
+
+- `clean_axi/core/safety.py` implements Win32 `SHFileOperationW` Recycle Bin deletion, `GetCompressedFileSizeW` helpers, junction detection, protected system path guards, and PowerShell `New-Item -ItemType Junction` via environment variables without shell interpolation.
+- `clean_axi/modules/disk_map.py` uses `ThreadPoolExecutor` over `os.scandir` while skipping junctions and classifying paths into `cache`, `dev_artifacts`, `dev_sdk`, `ai_models`, `vm_container`, `games`, `media_downloads`, and `app_data`.
+- `clean_axi/modules/app_audit.py` reads Win32 `Uninstall` keys via `winreg`, `Get-AppxPackage` via JSON, and ROT13 + 72-byte binary timestamps from `UserAssist` while shielding runtimes and drivers.
+- `clean_axi/modules/ram_audit.py` reads physical memory via `GlobalMemoryStatusEx`, groups background processes by `MainWindowHandle`, inspects `Run` + `StartupApproved\Run` + Startup folders + logon tasks, and filters running/auto services through a curated optional-service allowlist.
+- `clean_axi/modules/env_manager.py` writes `HKCU\Environment` directly through `winreg` and broadcasts `WM_SETTINGCHANGE`.
+- `tests/` runs 20 isolated unit tests with `pytest` and never mutates real `~/.cleanaxirc` or Windows Registry keys.
+
+</details>
